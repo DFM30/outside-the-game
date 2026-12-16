@@ -1,8 +1,8 @@
 # Outside The Game — O Enigma
 
-Jogo de aventura e resolução de enigmas desenvolvido com Godot, com exploração de ambientes, pistas e desafios progressivos.
+Jogo de aventura e resolução de enigmas desenvolvido com Godot.
 
-**Estado:** ciclo beta, com versões 1.0.0 a 2.1.0 registradas no desenvolvimento. Importação dos fontes e validação da versão mais recente pendentes.
+**Estado:** beta. O pacote-fonte mais recente localizado no arquivo do projeto é 2.1.4 (Windows/Android); os arquivos ainda não foram importados neste repositório.
 
 ## Conceito
 Exploração de mapas, progressão por fases, coleta de pistas, enigmas e encontros com guardiões.
@@ -11,9 +11,9 @@ Exploração de mapas, progressão por fases, coleta de pistas, enigmas e encont
 - Tutorial e ambientação em floresta.
 - Enigmas ambientais, espelhos, textos e mensagens codificadas.
 - Revisões de balanceamento, tamanho dos mapas e direção artística.
-- Builds para Windows e Android previstos no fluxo do projeto; houve entregas beta anteriores.
+- Ciclo de exportação para Windows e Android.
 
-## Tecnologia
-Godot Engine. Os requisitos exatos da versão do motor e as instruções de exportação serão documentados após a recuperação do projeto original.
+## Próximos passos
+Importar o pacote-fonte 2.1.4, revisar recursos e licenças, documentar a versão do Godot e executar os testes de build.
 
 Autor: Davi Freire Machado.
