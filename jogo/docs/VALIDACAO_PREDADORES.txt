@@ -1,0 +1,2 @@
+PASS: 150 provocações, recursos preload, WAVs válidos, componentes do dragão/cutscenes/puzzles/créditos preservados byte a byte, cinco mapas inalterados, trilhas e inscrições da fase IV preservadas, quatro perfis e multiplicadores declarados.
+A matriz de combate e a progressão efetiva estão cobertas em tests/smoke.gd, não executado (Godot indisponível).

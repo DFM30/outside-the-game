@@ -1,0 +1,5 @@
+.godot/
+*.import
+*.uid
+exports/
+__pycache__/

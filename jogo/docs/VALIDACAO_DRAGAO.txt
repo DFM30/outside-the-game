@@ -1,0 +1,5 @@
+v0.5.0 — verificação estática
+PASS: referências res://; JSON e WAV legíveis; 150 provocações; dados de mapas, puzzles, cinema e créditos idênticos à base.
+PASS: checagens independentes da geometria do cone (5 pontos).
+PASS: mapas em 16 e 32 px (ver VALIDACAO_MAPAS.txt).
+PENDENTE: importação/compilação GDScript, smoke Godot, desenho, colisões em tempo real e balanceamento.

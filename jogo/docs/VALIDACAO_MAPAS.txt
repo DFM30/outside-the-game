@@ -1,0 +1,14 @@
+Região 0: 2400 x 1400 | 9 segmentos | 0 pontos de puzzle antes do portão | OK
+Região 1: 3520 x 1920 | 18 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 2: 3200 x 1600 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 3: 3520 x 1920 | 19 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 4: 3840 x 1920 | 21 segmentos | 8 pontos de puzzle antes do portão | OK
+Região 5: 2600 x 1300 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+PASS: interseções, separação dos pavimentos, acessibilidade, bloqueios e progressão espacial.
+Região 0: 2400 x 1400 | 9 segmentos | 0 pontos de puzzle antes do portão | OK
+Região 1: 3520 x 1920 | 18 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 2: 3200 x 1600 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 3: 3520 x 1920 | 19 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 4: 3840 x 1920 | 21 segmentos | 8 pontos de puzzle antes do portão | OK
+Região 5: 2600 x 1300 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+PASS: interseções, separação dos pavimentos, acessibilidade, bloqueios e progressão espacial.

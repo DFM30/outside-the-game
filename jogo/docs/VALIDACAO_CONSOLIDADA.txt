@@ -1,0 +1,115 @@
+OK JSON: todos os arquivos decodificados
+OK Funções sem duplicatas: beta_visuals.gd
+OK Funções sem duplicatas: touch.gd
+OK Funções sem duplicatas: gesture_board.gd
+OK Funções sem duplicatas: references.gd
+OK Funções sem duplicatas: world.gd
+OK Funções sem duplicatas: puzzles.gd
+OK Funções sem duplicatas: avatar_preview.gd
+OK Funções sem duplicatas: emblems.gd
+OK Funções sem duplicatas: startup_credits.gd
+OK Funções sem duplicatas: narrative.gd
+OK Funções sem duplicatas: dragon.gd
+OK Funções sem duplicatas: intercession_lights.gd
+OK Funções sem duplicatas: predators.gd
+OK Funções sem duplicatas: cinema.gd
+OK Funções sem duplicatas: main.gd
+OK Funções sem duplicatas: teams.gd
+OK Funções sem duplicatas: smoke.gd
+OK Recurso existente: scripts/teams.gd
+OK Recurso existente: scripts/predators.gd
+OK Recurso existente: scripts/dragon.gd
+OK Recurso existente: scripts/puzzles.gd
+OK Recurso existente: scripts/teams.gd
+OK Recurso existente: scripts/emblems.gd
+OK Recurso existente: maps/regions.json
+OK Recurso existente: maps/transitions.json
+OK Recurso existente: scripts/teams.gd
+OK Recurso existente: scripts/emblems.gd
+OK Recurso existente: scripts/teams.gd
+OK Recurso existente: dialogues/provocacoes.json
+OK Recurso existente: maps/intercession_locations.json
+OK Recurso existente: scripts/teams.gd
+OK Recurso existente: scripts/emblems.gd
+OK Recurso existente: scripts/predators.gd
+OK Recurso existente: scripts/dragon.gd
+OK Recurso existente: scripts/teams.gd
+OK Recurso existente: scripts/intercession_lights.gd
+OK Recurso existente: scripts/references.gd
+OK Recurso existente: scripts/gesture_board.gd
+OK Recurso existente: scripts/world.gd
+OK Recurso existente: scripts/touch.gd
+OK Recurso existente: scripts/night.gdshader
+OK Recurso existente: scripts/puzzles.gd
+OK Recurso existente: scripts/cinema.gd
+OK Recurso existente: scripts/startup_credits.gd
+OK Recurso existente: scripts/narrative.gd
+OK Recurso existente: scripts/beta_visuals.gd
+OK Recurso existente: assets/audio/wind.wav
+OK Recurso existente: assets/audio/intercession.wav
+OK Recurso existente: scripts/avatar_preview.gd
+OK Recurso existente: assets/bruno.svg
+OK Recurso existente: assets/audio/dragon_roar.wav
+OK Recurso existente: assets/audio/strike.wav
+OK Recurso existente: assets/audio/dragon_roar.wav
+OK Recurso existente: assets/audio/hit.wav
+OK Recurso existente: assets/audio/rune.wav
+OK Recurso existente: assets/audio/rune.wav
+OK Recurso existente: assets/audio/dragon_roar.wav
+OK Recurso existente: assets/audio/strike.wav
+OK Recurso existente: dialogues/riddles.json
+OK Recurso existente: scripts/predators.gd
+OK Recurso existente: scripts/dragon.gd
+OK Recurso existente: scripts/narrative.gd
+OK Recurso existente: scripts/puzzles.gd
+OK Recurso existente: scripts/intercession_lights.gd
+OK Recurso existente: scenes/main.tscn
+OK Recurso existente: scripts/main.gd
+OK Recurso existente: scenes/main.tscn
+OK Recurso existente: assets/icon.svg
+OK Fase III: 4520 × 1920, dois corpos de água
+OK Prólogo, I, II, IV, V: dados dos mapas Beta intactos
+OK Poça preserva exatamente três símbolos
+OK Preservado: scripts/cinema.gd
+OK Preservado: scripts/beta_visuals.gd
+OK Preservado: scripts/predators.gd
+OK Preservado: scripts/dragon.gd
+OK Preservado: scripts/teams.gd
+OK Preservado: scripts/emblems.gd
+OK Preservado: assets/audio/music_0.wav
+OK Preservado: assets/audio/music_1.wav
+OK Preservado: assets/audio/music_2.wav
+OK Preservado: assets/audio/music_3.wav
+OK Preservado: assets/audio/music_4.wav
+OK Preservado: assets/audio/music_5.wav
+OK Transição 2: todos os itens em terreno caminhável
+OK Transição 2: entrada e saída livres
+OK Transição 3: todos os itens em terreno caminhável
+OK Transição 3: entrada e saída livres
+OK Transição 4: todos os itens em terreno caminhável
+OK Transição 4: entrada e saída livres
+OK Transição 5: todos os itens em terreno caminhável
+OK Transição 5: entrada e saída livres
+OK Fase 1: inscrições em terreno caminhável antes do portão
+OK Fase 1: terceiro desafio em terreno caminhável
+OK Fase 2: inscrições em terreno caminhável antes do portão
+OK Fase 2: terceiro desafio em terreno caminhável
+OK Fase 3: inscrições em terreno caminhável antes do portão
+OK Fase 3: terceiro desafio em terreno caminhável
+OK Fase 4: inscrições em terreno caminhável antes do portão
+OK Fase IV: guardião em terreno caminhável
+OK Fase 5: inscrições em terreno caminhável antes do portão
+OK Fase 5: terceiro desafio em terreno caminhável
+OK Fase III: percurso central aberto até o chefe
+OK Fase III: ilha acessível antes do enigma, segunda ponte bloqueada
+OK Cinco enigmas de objetos restaurados
+OK Quatro inscrições opcionais Beta mantidas
+OK Nove referências registráveis
+OK Trinta mensagens de oração distintas
+OK Balança Beta tem solução
+OK Lanternas Beta têm solução
+OK Lions na abertura
+OK Créditos finais definidos no código
+OK Bloqueio de gravação normal no modo de teste
+TOTAL: 113 / 113
+Godot não instalado; sem execução GDScript, renderização, smoke ou exportação Windows.

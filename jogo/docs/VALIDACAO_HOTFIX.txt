@@ -1,0 +1,24 @@
+PASS: referências literais e nomes de funções.
+PASS: contrapesos têm solução única: [(13, 36, 48)] ; lanternas têm solução: [(3, 5, 12)]
+PASS: 4 transições, itens, inscrições opcionais e saídas alcançáveis a 16/32 px.
+PASS: 150 falas, 6 músicas, recursos e invariantes de código. Execução Godot não realizada.
+Região 0: 2400 x 1400 | 9 segmentos | 0 pontos de puzzle antes do portão | OK
+Região 1: 3520 x 1920 | 18 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 2: 3200 x 1600 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 3: 3520 x 1920 | 19 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 4: 3840 x 1920 | 21 segmentos | 8 pontos de puzzle antes do portão | OK
+Região 5: 2600 x 1300 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+PASS: interseções, separação dos pavimentos, acessibilidade, bloqueios e progressão espacial.
+Região 0: 2400 x 1400 | 9 segmentos | 0 pontos de puzzle antes do portão | OK
+Região 1: 3520 x 1920 | 18 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 2: 3200 x 1600 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 3: 3520 x 1920 | 19 segmentos | 9 pontos de puzzle antes do portão | OK
+Região 4: 3840 x 1920 | 21 segmentos | 8 pontos de puzzle antes do portão | OK
+Região 5: 2600 x 1300 | 16 segmentos | 9 pontos de puzzle antes do portão | OK
+PASS: interseções, separação dos pavimentos, acessibilidade, bloqueios e progressão espacial.
+PASS: margem e desenhos próximos ao início, atalho e isolamento do save, avisos e regra do Manjar (estático).
+
+Smoke test da Godot ampliado, mas não executado: engine indisponível.
+PASS: poça independente e três desenhos exclusivos próximos ao início, atalho e isolamento do save, avisos e regra do Manjar (estático).
+
+Revisão da poça: geometria e jogabilidade mantidas; testes estáticos de mapas 16/32 e Beta repetidos com sucesso.

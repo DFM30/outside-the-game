@@ -1,0 +1,56 @@
+[
+  {
+    "question": "Sou rei, fui sacrificado e voltei à vida. Meu rugido anuncia esperança. Quem sou eu?",
+    "answers": [
+      "Aslan",
+      "Aglan",
+      "Agile",
+      "Aslam",
+      "Leão",
+      "O leão",
+      "Leão de Nárnia",
+      "O leão de Nárnia",
+      "O leão Aslan"
+    ]
+  },
+  {
+    "question": "Tenho portas, mas não sou uma casa. Entre minhas roupas existe outro mundo. O que sou?",
+    "answers": [
+      "Guarda-roupa",
+      "Guarda roupa",
+      "Armário",
+      "O armário",
+      "Armário de Nárnia",
+      "Guarda-roupa de Nárnia",
+      "O guarda-roupa"
+    ]
+  },
+  {
+    "question": "Sou dourado, tenho asas e represento a resistência de uma nação. O que sou?",
+    "answers": [
+      "Tordo",
+      "O tordo",
+      "Tordo dourado",
+      "Broche do tordo",
+      "Mockingjay",
+      "Broche dourado"
+    ]
+  },
+  {
+    "question": "Fui o lugar de um sacrifício e me parti quando o rei voltou à vida. O que sou?",
+    "answers": [
+      "Tábua de pedra",
+      "Mesa de pedra",
+      "A mesa de pedra",
+      "A tábua de pedra",
+      "Tábua de Aslan",
+      "Tábua do Aslan",
+      "Tábua de Aglan",
+      "Mesa de Aslan",
+      "Pedra do sacrifício",
+      "Pedra de Aslan",
+      "Tábua de Agile",
+      "Mesa de Aglan"
+    ]
+  }
+]

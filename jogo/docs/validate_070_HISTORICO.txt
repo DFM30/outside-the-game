@@ -1,0 +1,39 @@
+from pathlib import Path
+import json, re, math, collections, wave
+root=Path(__file__).resolve().parents[1]
+s=(root/'scripts/main.gd').read_text()
+w=(root/'scripts/world.gd').read_text()
+# All literal Godot resource references must resolve (dynamic suffix ignored).
+for file in root.rglob('*'):
+    if file.suffix not in {'.gd','.tscn','.godot'}: continue
+    for ref in re.findall(r'res://([^"\n]+)"',file.read_text()):
+        if ref.endswith('/') or not Path(ref).suffix: continue
+        assert (root/ref).exists(),(file,ref)
+# Verify geometric connectivity of the actual transition layout, including branches and items.
+m=json.loads(re.search(r'var data: Dictionary=(\{[^\n]+\})',w).group(1))
+points=[(545,200),(970,760),tuple(m['exit'])]
+segs=[(a,b) for path in m['paths'] for a,b in zip(path,path[1:])]
+def dist(p,a,b):
+    dx=b[0]-a[0];dy=b[1]-a[1]; t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)))
+    return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)
+for cell in (16,32):
+    def walk(p):
+        x,y=p
+        return 35<=x<=m['size'][0]-35 and 45<=y<=m['size'][1]-40 and (any(dist(p,a,b)<=68 for a,b in segs) or any(math.dist(p,c)<=r for c,r in m['clearings']))
+    start=tuple(v//cell for v in m['start']); seen={start}; q=collections.deque([start])
+    while q:
+        x,y=q.popleft()
+        for u,v in [(x+1,y),(x-1,y),(x,y+1),(x,y-1)]:
+            if (u,v) not in seen and walk((u*cell+cell/2,v*cell+cell/2)):
+                seen.add((u,v)); q.append((u,v))
+    for p in points: assert tuple(v//cell for v in p) in seen,(cell,p)
+    print('Transition layout: exit and two collectibles reachable at',cell,'px')
+for n in range(1,6): assert len(json.loads((root/'dialogues/provocacoes.json').read_text())[str(n)])==30
+for file in (root/'assets/audio').glob('*.wav'):
+    with wave.open(str(file)) as a: assert a.getnframes()>0
+assert 'Davi minha mãe' not in (root/'scripts/startup_credits.gd').read_text()
+assert 'Minha mãe' in (root/'scripts/startup_credits.gd').read_text()
+assert 'attack_cd = 0.8' in s and 'attack_pending=0.15' in s
+assert 'start_scripted_loss()\n\t\telif not intercession_used' in s
+assert len(re.findall(r'^func (\w+)\(',s,re.M))==len(set(re.findall(r'^func (\w+)\(',s,re.M)))
+print('PASS: literal resources, audio, dialogue counts, transition geometry, basic source invariants. Not a Godot runtime test.')
