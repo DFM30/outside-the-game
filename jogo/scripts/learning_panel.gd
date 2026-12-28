@@ -18,6 +18,7 @@ var completed_here: bool = false
 const ANIMALS = [preload("res://assets/beta21/sheep.png"),preload("res://assets/beta21/bear.png"),preload("res://assets/beta21/eagle_emblem.png"),preload("res://assets/beta21/tiger.png")]
 const SYMBOLS = ["○","□","△","◇","✦","+"]
 const LIGHT_ORDER = ["△","✦","◇","○","□"]
+var revealed_margin:=true
 var chosen_mirror: int = -1
 func open(puzzle_id: String) -> void:
 	id=puzzle_id
@@ -59,7 +60,9 @@ func build(message: String="") -> void:
 		body.add_child(cell)
 	game.panel(body,Vector2(36,24),Vector2(888,492),Color(0.16,0.12,0.20,0.92))
 	var heading: String="O que você aprendeu até aqui?" if id=="FINAL" else ("Diário do aprendizado" if id=="DIARY" else ("Alfabeto Morse" if id=="MORSE_GUIDE" else str(Data.TITLES[id])))
-	txt(heading,65,39,830,42,30)
+	txt(heading,65,39,715,42,27)
+	if game.Trail.CLUES.has(id):
+		btn("Dica",770,40,117,40,func(): feedback.text=game.Trail.hint(game,id))
 	feedback=txt(message,65,435,825,32,16)
 	if id!="FINAL": btn("Voltar",700,472,190,35,game.close_learning)
 	match id:
@@ -88,12 +91,20 @@ func mirror() -> void:
 	txt("MARGEM ORIGINAL",65,136,395,25,17)
 	txt("REFLEXO MISTURADO",495,136,395,25,17)
 	for i in range(4):
-		animal_card(i,i,65+(i%2)*190,165+int(i/2.0)*111,false)
+		if revealed_margin: animal_card(i,i,65+(i%2)*190,165+int(i/2.0)*111,false)
+		else: color_panel(65+(i%2)*190,165+int(i/2.0)*111,178,94,Teams.DATA[i].color.darkened(0.65))
 		animal_card(i,options[i],495+(i%2)*190,165+int(i/2.0)*111,true)
-	txt("Uma peça por cor. Corrija todas as associações.",65,394,830,30,16)
+	txt("Memorize a margem. A primeira troca começa ao selecionar uma peça.",65,394,830,30,16)
+	btn("Rever margem",375,472,276,35,review_margin)
 	btn("Confirmar reflexo",65,472,300,35,check_mirror)
 
+func review_margin():
+	revealed_margin=true
+	chosen_mirror=-1
+	build()
+
 func cycle_mirror(i: int) -> void:
+	revealed_margin=false
 	if chosen_mirror<0: chosen_mirror=i
 	elif chosen_mirror==i: chosen_mirror=-1
 	else:
@@ -158,7 +169,7 @@ func check_light() -> void:
 
 func book() -> void:
 	txt("Reúna as três páginas e identifique o autor da mensagem.",65,94,830,45)
-	var lines=["Eu sou o bom pastor.","O bom pastor dá a vida", "pelas ovelhas."]
+	var lines=["Eu sou o bom pastor.","O bom pastor dá a sua vida", "pelas ovelhas."]
 	# Os pedaços já foram coletados fisicamente ao longo da trilha.
 	for i in range(3):
 		color_panel(73+i*275,145,262,151,Color("443b39"))
@@ -338,7 +349,7 @@ func reset_block() -> void:
 	block=Vector2i(0,1)
 	build()
 func verse() -> void:
-	txt("1 Coríntios 13:13 • Uma das inscrições foi adulterada.",65,95,830,50,22)
+	txt("1 Coríntios 13:13 (ARA) • Uma das inscrições foi adulterada.",65,95,830,50,22)
 	color_panel(70,151,820,144,Color("66523d"))
 	var parts=["FÉ","ESPERANÇA","AMOR","PODER"]
 	for i in range(4):
@@ -352,9 +363,32 @@ func select_verse(i: int) -> void:
 	build()
 
 func diary() -> void:
-	txt("Palavras encontradas: %d/12 • Não ocupam espaço na mochila." % game.learning_words.size(),65,95,830,50)
-	var keys: Array=game.learning_words.keys()
-	for i in range(keys.size()): txt(str(game.learning_words[keys[i]]),75+(i%3)*275,156+int(i/3.0)*57,260,45,23)
+	txt("Aprendizados   •   %d / 12" % game.learning_words.size(),65,90,830,38)
+	var scroll=ScrollContainer.new()
+	scroll.position=Vector2(65,135)
+	scroll.size=Vector2(827,285)
+	body.add_child(scroll)
+	var rows=VBoxContainer.new()
+	scroll.add_child(rows)
+	var lines=["AGORA   /   "+game.objective_label.text.replace("\n","  •  ")]
+	var key:String=game.Trail.active(game)
+	if key=="E01": lines.append("O reflexo começa onde a leitura termina.")
+	for k in game.learning_words:
+		lines.append(str(Data.TITLES.get(k,k))+"   •   "+str(game.learning_words[k]))
+	for k in game.clue_levels:
+		if not game.Trail.CLUES.has(k): continue
+		for i in range(mini(game.clue_levels[k],3)):
+			lines.append(str(Data.TITLES.get(k,"Inscrições" if k=="I" else "Farol"))+"   /   "+game.Trail.CLUES[k][i])
+	for item_name in game.discoveries:
+		var data:Array=game.Trail.ITEMS.get(item_name,["note","Referência da trilha."])
+		lines.append(item_name+"   •   "+data[1])
+	for line in lines:
+		var l:Label=game.label(rows,line,Vector2.ZERO,Vector2(780,40),18)
+		l.custom_minimum_size=Vector2(780,39)
+		l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if key=="E19" and not game.block_history.is_empty():
+		btn("Desfazer movimento",65,472,300,35,game.undo_block)
+
 func final_puzzle() -> void:
 	txt("O dragão caiu. Reúna as palavras que encontrou e reconstrua a mensagem para abrir a cela.",65,90,830,60)
 	for i in range(final_ids.size()):
@@ -383,7 +417,9 @@ func check_final() -> void:
 
 func art(name: String, x: float,y: float,w: float,h: float) -> TextureRect:
 	var t:=TextureRect.new()
-	t.texture=load("res://assets/beta21/"+name+".png")
+	if name=="medicine": t.texture=game.Trail.icon(name)
+	elif name.begins_with("page_worn_"): t.texture=game.Trail.icon("page"+name.right(1))
+	else: t.texture=load("res://assets/beta21/"+name+".png")
 	t.position=Vector2(x,y)
 	t.size=Vector2(w,h)
 	t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE

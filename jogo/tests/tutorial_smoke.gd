@@ -69,4 +69,6 @@ func run() -> void:
 	check(game.stage==1,"Entrada na fase original")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("Tutorial smoke: %d falhas" % failures)
+	game.queue_free()
+	await create_timer(0.35).timeout
 	quit(1 if failures else 0)

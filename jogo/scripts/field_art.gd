@@ -1,4 +1,5 @@
 extends RefCounted
+const Trail=preload("res://scripts/trail.gd")
 ## Cenários de cada enigma: os elementos deixam de ser apenas placas de texto.
 const Teams = preload("res://scripts/teams.gd")
 const ANIMALS = [preload("res://assets/beta21/sheep.png"),preload("res://assets/beta21/bear.png"),preload("res://assets/beta21/eagle_emblem.png"),preload("res://assets/beta21/tiger.png")]
@@ -40,7 +41,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 					var at: Vector2=g.field_page_position(i)
 					# Small weathered fragment beside debris; no glowing collectible marker.
 					sprite(c,"rock",at+Vector2(16,-9),35)
-					sprite(c,"page_worn_%d" % i,at,44)
+					Trail.item(c,"page%d" % i,at,44,true)
 		"E11":
 			c.draw_line(p+Vector2(0,-62),p+Vector2(0,25),Color("b48c56"),8)
 			c.draw_line(p+Vector2(-75,-40),p+Vector2(75,-40),Color("e1bd83"),6)
@@ -51,7 +52,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			for i in range(5): sprite(c,"rock",p+Vector2(-80+i*40,40),37)
 		"E14":
 			sprite(c,"traveler",p,95)
-			if not g.field_remedy: sprite(c,"medicine",p+Vector2(-108,45),55)
+			if not g.field_remedy: Trail.item(c,"medicine",p+Vector2(-108,45),55)
 		"E15":
 			stone(c,p,100,65)
 			c.draw_string(ThemeDB.fallback_font,p+Vector2(-32,5),"RETORNO",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f5e1a0"))

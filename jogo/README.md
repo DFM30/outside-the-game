@@ -1,3 +1,19 @@
+# Outside The Game — O Enigma • BETA 2.5.0
+Na cópia pública, o acesso do organizador depende da variável local OUTSIDE_ORGANIZER_PIN. Sem essa variável, permanece desabilitado.
+Aventura cristã de investigação para uma pessoa, offline. Versão de desenvolvimento aguardando homologação. A primeira fase preserva as inscrições e os labirintos. Na água, leia a frase normalmente e interprete o reflexo. Doze descobertas ligam os desafios à cela do dragão.
+
+Abra project.godot no Godot. O projeto declara 4.3 e foi testado no Godot 4.8 em Linux sem vídeo. O pacote PCK separado requer Godot 4.8. Não há executável Windows ou Android nesta entrega.
+
+## Comandos e progresso
+- WASD ou setas para andar. Shift corre, Espaço esquiva, J ataca, E interage, F liga a luz.
+- Tab abre a mochila, L abre o diário, M mostra o percurso, H pede uma dica e U desfaz um movimento do bloco. No celular, use a mochila para abrir mapa e diário, a interrogação para pedir dicas e o diário para desfazer.
+- O menu oferece três jornadas locais. Use a jornada 1 para importar a 2.1.4. O arquivo antigo é somente lido. O novo formato usa ConfigFile e uma cópia .bak. Os mapas e diálogos continuam em JSON.
+- O checkpoint registra a exploração e as palavras. Um painel aberto pode precisar ser resolvido de novo. A versão antiga não registrava todos os detalhes intermediários.
+- Para reproduzir os testes em Linux, instale Godot no PATH e Python com Pillow, NumPy e SciPy. Execute bash tools/check.sh. Os testes de campanha usam um perfil isolado e entradas simuladas.
+- Consulte docs/ARTE.md, docs/CONFERENCIA.md e RELATORIO_DE_TESTES.md. Os textos abaixo desta linha descrevem versões anteriores.
+
+---
+
 # Outside The Game — O Enigma | BETA 2.1.4 — Trilhas da Memória
 
 Projeto-fonte incremental derivado da BETA 2.1.3, destinado ao Godot 4.3 (GL Compatibility), Windows e Android. **Implementação ainda não executada no motor neste ambiente.**
@@ -58,7 +74,6 @@ Caso Godot não esteja no PATH, substitua pelo caminho completo do executável. 
 - `scripts/field_art.gd`: instalações ambientais; `scripts/puzzle_canvas.gd`: diagramas gráficos; `scripts/learning_panel.gd`: interação e diário.
 - `scripts/learning_data.gd`: palavras, gabarito final e IDs preservados.
 - `assets/beta21/`: ilustrações de 128×128 e águia animada; `assets/beta2/`: texturas anteriores e imagem Morse.
-- `docs/ORGANIZADORES_BETA2.md`: gabarito atualizado, reservado aos organizadores.
 - `tests/validate_exploration214.py`: validação estática da geometria ampliada e dos enigmas E10/E15/E18; `tests/validate_beta210.py` é histórico; `tests/validate_tutorial.py` e `tests/validate_beta2.py`: verificações complementares.
 
 Leia `RELATORIO_DE_TESTES.md` antes de distribuir o jogo.

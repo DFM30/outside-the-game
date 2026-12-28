@@ -147,7 +147,7 @@ static func draw_eagle(c: Node2D,e: Dictionary,t: float) -> void:
 	c.draw_set_transform(p-Vector2(0,lift),angle,Vector2(s,s))
 	var tint:=Color("b9a2a7") if boss else Color.WHITE
 	if e.flash>0: tint=Color("ffe3a1")
-	c.draw_texture_rect(EAGLE_FRAMES[posmod(int(t*9.0+float(e.slot)),4)],Rect2(-64,-64,128,128),false,tint)
+	c.draw_texture_rect(EAGLE_FRAMES[posmod(int(t*(12.0 if e.windup>0 else 7.0)+float(e.slot)),4)],Rect2(-64,-64,128,128),false,tint)
 	c.draw_set_transform(Vector2.ZERO)
 	if boss or e.hp<e.max_hp:
 		var width:=75.0 if boss else 40.0

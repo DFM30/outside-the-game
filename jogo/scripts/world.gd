@@ -1,4 +1,5 @@
 extends Node2D
+const Trail=preload("res://scripts/trail.gd")
 ## Mapas v0.4: uma geometria única para trilhas, objetos e colisões.
 var game
 const Predators = preload("res://scripts/predators.gd")
@@ -326,10 +327,10 @@ func _draw() -> void:
 			"person": person(s.pos,s.color,s.face,s.npc,int(s.get("skin",1)),int(s.get("hair",0)),int(s.get("style",0)),bool(s.get("female",false)))
 			"guardian": guardian(s.pos)
 			"enemy": monster(s.data)
+	Trail.collect(self)
 	if game.paper_clock>0.0:
-		var pos: Vector2=game.paper_pos+Vector2(0,-sin(game.paper_clock*3.0)*4.0)
-		draw_rect(Rect2(pos-Vector2(13,9),Vector2(26,18)),Color("e8d3a0"))
-		draw_line(pos+Vector2(-9,-3),pos+Vector2(8,-3),Color("8a623a"),2)
+		var pos: Vector2=game.paper_pos+Vector2(0,0 if game.reduced else -sin(game.paper_clock*3.0)*4.0)
+		Trail.item(self,"note",pos,36,true)
 		draw_string(ThemeDB.fallback_font,pos+Vector2(-30,-16),game.paper_word,HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("ffdda1"))
 	if stage==5 and game.dragon_ashes>0.0:
 		Dragon.draw_ashes(self,game.dragon_ashes_pos,3.0-game.dragon_ashes)
@@ -518,8 +519,9 @@ func person(p: Vector2, color: Color, direction: Vector2, npc: bool, skin_id: in
 	p = p.floor()
 	var walk := 0.0
 	if (not npc and game.moving) or (npc and p.distance_to(game.player_pos)>52 and p.distance_to(game.companion_pos)<3):
-		walk = 3.0 * signf(sin(game.elapsed*12.0))
+		walk = roundf(3.0*sin(game.elapsed*12.0)) if not game.reduced else 0.0
 	draw_ellipse_shadow(p+Vector2(0,13),13,5)
+	p.y-=roundf(absf(walk)*0.55)
 	draw_rect(Rect2(p+Vector2(-9,4),Vector2(7,13+walk)),Color("242431"))
 	draw_rect(Rect2(p+Vector2(2,4),Vector2(7,13-walk)),Color("242431"))
 	var skin:=Color(game.SKINS[skin_id])
@@ -597,11 +599,11 @@ func rune(p: Vector2, index: int, lit: bool) -> void:
 func monster(e: Dictionary) -> void:
 	if e.kind=="dragon":
 		Dragon.draw_attack(self,e)
-		Dragon.draw_body(self,e,game.elapsed,game.final_mode==2,game.prayer_progress,game.dragon_reveal)
+		Dragon.draw_body(self,e,0.0 if game.reduced else game.elapsed,game.final_mode==2,game.prayer_progress,game.dragon_reveal)
 		return
 	if e.boss:
 		Predators.draw_attack(self,e)
-		Predators.draw_body(self,e,game.stage,game.elapsed)
+		Predators.draw_body(self,e,game.stage,0.0 if game.reduced else game.elapsed)
 		return
 	var p: Vector2 = e.pos.floor()
 	if e.windup>0:
@@ -615,7 +617,7 @@ func monster(e: Dictionary) -> void:
 			draw_line(p,endpoint,Color(0.9,0.3,0.2,0.25),42)
 			draw_line(p,endpoint,warning,3)
 		else: draw_arc(p,100 if e.attack_kind=="sweep" else 52,0,TAU,32,warning,3)
-	Predators.draw_body(self,e,int(e.get("species",game.stage)),game.elapsed)
+	Predators.draw_body(self,e,int(e.get("species",game.stage)),0.0 if game.reduced else game.elapsed)
 
 func make_transition() -> Dictionary:
 	var data: Array=JSON.parse_string(FileAccess.get_file_as_string("res://maps/transitions.json"))
@@ -651,21 +653,9 @@ func draw_reference(item: Dictionary) -> void:
 			draw_rect(Rect2(p+Vector2(19,-21),Vector2(12,30)),stone.darkened(0.2))
 			draw_rect(Rect2(p-Vector2(48,31),Vector2(96,20)),stone)
 			draw_polyline(PackedVector2Array([p+Vector2(-2,-31),p+Vector2(4,-24),p+Vector2(-5,-20),p+Vector2(1,-11)]),Color("34363b"),3)
-		"beard": draw_colored_polygon(PackedVector2Array([p+Vector2(-9,-8),p+Vector2(9,-8),p+Vector2(6,4),p+Vector2(0,14),p+Vector2(-6,4)]),Color("9e7658"))
-		"bird":
-			draw_circle(p,17,gold,false,2)
-			draw_colored_polygon(PackedVector2Array([p+Vector2(-14,-9),p+Vector2(-2,0),p+Vector2(10,-12),p+Vector2(6,3),p+Vector2(14,8),p+Vector2(0,7),p+Vector2(-5,15),p+Vector2(-6,4)]),gold)
-		"delight":
-			draw_rect(Rect2(p-Vector2(18,12),Vector2(36,24)),stone)
-			for x in [-10,2]:
-				for y in [-8,3]: draw_rect(Rect2(p+Vector2(x,y),Vector2(9,9)),Color("e5b5a8"))
-		"bible":
-			draw_rect(Rect2(p-Vector2(10,14),Vector2(20,28)),Color("694d34"))
-			draw_line(p+Vector2(0,-8),p+Vector2(0,8),gold,2)
-			draw_line(p+Vector2(-5,-2),p+Vector2(5,-2),gold,2)
-		"battery", "battery_extra":
-			draw_rect(Rect2(p-Vector2(7,12),Vector2(14,24)),Color("7a9b83"))
-			draw_rect(Rect2(p-Vector2(3,15),Vector2(6,3)),stone)
+		"beard","bird","delight","bible","battery","battery_extra","inscription":
+			var id:String={"battery_extra":"battery","inscription":"note"}.get(item.ref_id,item.ref_id)
+			Trail.item(self,id,p,48)
 		_: 
 			draw_rect(Rect2(p-Vector2(18,24),Vector2(36,48)),stone.darkened(0.3))
 			draw_string(ThemeDB.fallback_font,p+Vector2(-6,6),"?",HORIZONTAL_ALIGNMENT_LEFT,-1,22,gold)
@@ -762,11 +752,7 @@ func draw_tutorial() -> void:
 		1:
 			draw_texture_rect(HD_ROCK,Rect2(p-Vector2(28,38),Vector2(56,56)),false)
 			draw_line(p+Vector2(-12,-9),p+Vector2(12,-9),Color("f7dca1"),3)
-		2:
-			for i in range(2):
-				var at:=p+Vector2(-12+i*13,-20)
-				draw_rect(Rect2(at,Vector2(10,23)),Color("a2b587"))
-				draw_rect(Rect2(at+Vector2(2,-4),Vector2(6,4)),Color("e2c991"))
+		2: Trail.item(self,"battery",p,48)
 		4:
 			draw_rect(Rect2(p-Vector2(23,22),Vector2(46,38)),Color("514d55"))
 			if game.lantern_on: draw_string(ThemeDB.fallback_font,p+Vector2(-14,5),"LUZ",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("ffdfa1"))
@@ -777,7 +763,7 @@ func draw_tutorial() -> void:
 			draw_circle(p-Vector2(0,13),5,Color("73434d"))
 
 func tutorial_beacon(p: Vector2) -> void:
-	var pulse: float=sin(game.elapsed*4.0)*3.0
+	var pulse: float=0.0 if game.reduced else sin(game.elapsed*4.0)*3.0
 	draw_circle(p,31,Color(0.94,0.72,0.33,0.16))
 	draw_arc(p,32+pulse,0,TAU,40,Color("edc67a"),2,true)
 	draw_colored_polygon(PackedVector2Array([p+Vector2(0,-47-pulse),p+Vector2(-7,-59-pulse),p+Vector2(7,-59-pulse)]),Color("f4d49c"))

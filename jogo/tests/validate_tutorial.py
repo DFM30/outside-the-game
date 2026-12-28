@@ -15,7 +15,7 @@ assert 'show_access' not in main and 'check_access' not in main and 'access_over
 assert '\tlaunch_journey()' in main[main.index('func start_new'):main.index('func launch_journey')]
 assert 'show_cinema("intro")' in main and 'Equipe "+Teams.DATA[team].name' in main
 assert 'stage == 0 and tutorial_step==Tutorial.DONE and gate_open' in main
-assert 'start_dialogue([["Guardião","Agora' in main and '],finish_tutorial)' in main
+assert 'start_dialogue([["Guardião","A partir daqui, apenas dois podem prosseguir.' in main and '],finish_tutorial)' in main
 assert 'func finish_tutorial()' in main and 'gate_open=true' in main.split('func finish_tutorial()')[1].split('func interact()')[0]
 assert 'award_learning' not in main[main.index('func tutorial_near'):main.index('func interact()')]
 assert 'draw_tutorial()' in world and 'Tutorial.RUNES' in world

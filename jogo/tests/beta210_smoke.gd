@@ -69,4 +69,6 @@ func run() -> void:
 	check(game.learning_words.has("E19") and game.puzzle_round==2,"Bloco físico ativa a placa")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("Beta 2.1.3 smoke: %d falhas" % failures)
+	game.queue_free()
+	await create_timer(0.35).timeout
 	quit(1 if failures else 0)

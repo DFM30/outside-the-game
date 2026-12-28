@@ -1,3 +1,26 @@
+# Supervisão • BETA 2.5.0
+
+**NÃO PRONTO para distribuição final.** Foram executados sete testes GDScript e oito verificadores Python em Linux. A execução headless utilizou Godot 4.8. O projeto ainda requer homologação no 4.3, teste visual e teste de dispositivos.
+
+| Requisito | Situação | Evidência e alcance |
+|---|---|---|
+| Fluxo do início aos créditos | APROVADO na simulação | smoke.gd percorre tutorial, fases, transições, 12 palavras, oração, cela, acampamento e créditos. Move o jogador diretamente, acelera os danos e usa o gabarito final. |
+| Campanha sem atalhos | NÃO TESTADO | Falta uma partida humana completa com deslocamento, combate e controles reais. |
+| Enigmas obrigatórios solucionáveis | APROVADO na simulação | O teste de campanha exercita respostas e etapas. O verificador de exploração lê os sinais da imagem e confere as rotas por aproximação geométrica. |
+| Suficiência das pistas e desafios opcionais | NÃO TESTADO | Falta uma sessão sem gabarito. |
+| Perguntas bíblicas identificadas | APROVADO na revisão textual | Ver docs/CONFERENCIA.md. |
+| Itens e inventário | APROVADO no teste de ícones da mochila | Cinco tipos permanentes e um grupo de páginas em options.gd. Frasco e páginas são temporários. O manjar é escolha imediata. Falta validar legibilidade em campo e revisar marcos opcionais. |
+| Coerência integral | NÃO TESTADO | Corrigidos a pista da água, o contador do tutorial e a fala do guardião. Faltam combinações de personagens, itens e diálogos opcionais. |
+| Salvar, carregar, migrar | APROVADO nos casos testados | resume.gd testou livro, memória, bloco, transição, tutorial, legado e recuperação. Save gerado pelo código 2.1.4 preservou fase III, mochila e três palavras. O original manteve o SHA-256. |
+| Configurações e toque | APROVADO em simulação | Dois contatos sintéticos, persistência, canais de áudio, dicas e ícones. |
+| Exportação Windows e Android | REPROVADO neste ambiente | Faltam templates de exportação. Para Android faltam também SDK, Java configurado e chave de teste. |
+| Windows e Android em uso | NÃO TESTADO | Sem execução nativa ou medição de FPS, toque físico, recortes, áudio e pausa no dispositivo. |
+| Inicialização do PCK | APROVADO no 4.8 headless | O motor carregou o pacote. |
+
+## Situação das propostas
+P01–P04, P06–P11, P13, P16 e P25 possuem alterações ou verificações no repositório. P05, P12, P14, P15 e P17–P24 permanecem parciais. O mapa revela o trajeto visitado. A proporção lógica preserva 16:9, com ajustes no HUD móvel. Os sprites de equipes existentes foram mantidos. O espelho oculta a margem na primeira seleção. Foram revistos o movimento dos passos, a animação da ave, o amanhecer e as opções de áudio. O código do controlador ainda é extenso. P26 continua bloqueada para exportação nativa.
+
+## Histórico anterior
 # Relatório — BETA 2.1.4
 
 ## Verificações realizadas (estáticas)

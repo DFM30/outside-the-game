@@ -19,7 +19,7 @@ assert 'held.erase(event.index)' in s and 'held.clear()' in s
 assert 'not special_available' in s and 'touch.set_context(has_special' in m
 assert 'pointing/emulate_mouse_from_touch=true' in (r/'project.godot').read_text()
 assert 'platform="Android"' in (r/'export_presets.cfg').read_text()
-assert 'platform="Windows Desktop"' not in (r/'export_presets.cfg').read_text()
-assert 'var mobile := true' in m and 'mobile = true' in m
+assert 'platform="Windows Desktop"' in (r/'export_presets.cfg').read_text()
+assert 'var mobile := true' in m and 'mobile = OS.has_feature("mobile")' in m
 assert 'func toggle_touch()' not in m and 'touch.enable(mobile)' in m
-print('PASS: sete controles, áreas distintas e dentro da tela, ações compartilhadas, contatos independentes, visibilidade contextual e preset Android exclusivo (estático).')
+print('PASS: sete controles, áreas distintas e dentro da tela, ações compartilhadas, contatos independentes, visibilidade contextual e presets Android e Windows (estático).')

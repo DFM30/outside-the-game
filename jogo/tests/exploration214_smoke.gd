@@ -61,4 +61,6 @@ func run() -> void:
 	check(game.learning_words.has("E15") and game.puzzle_round==2,"Memória validada e progressão")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.save_path))
 	print("Beta 2.1.4 exploration smoke: %d falhas" % failures)
+	game.queue_free()
+	await create_timer(0.35).timeout
 	quit(1 if failures else 0)

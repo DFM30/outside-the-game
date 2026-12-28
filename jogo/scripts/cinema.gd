@@ -40,6 +40,12 @@ func _draw() -> void:
 	for i in range(15):
 		var c:=sky.lerp(Color("e3be91") if ending else Color("45425b"),float(i)/15)
 		draw_rect(Rect2(0,i*20,960,21),c)
+	for i in range(5):
+		draw_circle(Vector2(752,102),float(55+15*i),Color(1.0,0.75,0.37,0.045) if ending else Color(0.69,0.71,0.93,0.028))
+	if not ending:
+		for i in range(55):
+			var power:=0.5 if game.reduced else 0.55+0.32*sin(clock*1.5+i)
+			draw_rect(Rect2((73*i+5)%952,(37*i+18)%152,2,2),Color(1,0.92,0.74,power))
 	draw_circle(Vector2(752,102),44 if ending else 29,Color("eed1a0") if ending else Color("c2c6d6"))
 	for i in range(28):
 		var x:=float(i*38)-20
@@ -61,12 +67,12 @@ func _draw() -> void:
 				var age:=fposmod(clock*0.65+i*0.24,1.7)
 				draw_circle(Vector2(750+sin(age*3+i)*18,246-age*70),9+age*12,Color(0.28,0.28,0.30,0.48*(1-age/1.7)))
 		if game.dialogue_index>=3:
-			var t: float=clampf(bruno_clock/BRUNO_DURATION,0.0,1.0)
+			var t: float=smoothstep(0.0,1.0,clampf(bruno_clock/BRUNO_DURATION,0.0,1.0))
 			var p: Vector2=bruno_position()
 			figure(p,Color("d8b06d"),0.65+t,false,9,not bruno_arrived(),false)
 			draw_string(ThemeDB.fallback_font,p+Vector2(-22,-60*t-20),"BRUNO",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("f4d6b3"))
 	else:
-		var pan:=sin(clock*0.24)*13
+		var pan:=0.0 if game.reduced else sin(clock*0.24)*13
 		for i in range(8):
 			var col: Color=Teams.DATA[int(i/2.0)].color
 			figure(Vector2(175+i*56+pan,310+(i%2)*12),col,1.55,false,i%2 if int(i/2.0)==game.team else i+2)
@@ -84,7 +90,7 @@ func _draw() -> void:
 
 func figure(p: Vector2, c: Color, scale_value: float, back: bool, identity: int=9, running: bool=false, show_badge: bool=true) -> void:
 	draw_set_transform(p,0,Vector2.ONE*scale_value)
-	var swing:=sin(clock*15)*3 if running else 0.0
+	var swing:=roundf(sin(clock*15)*3) if running and not game.reduced else 0.0
 	draw_rect(Rect2(-8,-3,6,14+swing),Color("272a30"))
 	draw_rect(Rect2(2,-3,6,14-swing),Color("272a30"))
 	draw_rect(Rect2(-11,-18,22,19),c.darkened(0.25))

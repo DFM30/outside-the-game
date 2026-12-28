@@ -10,7 +10,24 @@ const GestureBoard = preload("res://scripts/gesture_board.gd")
 const WorldScript = preload("res://scripts/world.gd")
 const TouchScript = preload("res://scripts/touch.gd")
 const NightShader = preload("res://scripts/night.gdshader")
-const SAVE_PATH := "user://outside_beta214_checkpoint.cfg"
+const LEGACY := "user://outside_beta214_checkpoint.cfg"
+const SAVE_PATH := "user://outside_trail_1.cfg"
+const Checkpoints=preload("res://scripts/checkpoints.gd")
+const Trail=preload("res://scripts/trail.gd")
+var dawn_light:=0.0
+var reduced:=false
+var strong_contrast:=false
+var effects_volume:=-11.0
+var nature_volume:=-15.0
+const PREFS=["effects_volume","nature_volume","music_volume","graphics_quality","sound_enabled","reduced","strong_contrast","slot"]
+var pickup_time:=0.0
+var pickup_pos:=Vector2.ZERO
+var pickup_icon:="note"
+var prefs_path:="user://outside_preferences.cfg"
+var slot:=1
+var trail_seen:Dictionary={}
+var clue_levels:Dictionary={}
+var block_history:Array[Vector2i]=[]
 const MINION_DAMAGE := 0.50
 const MINION_SPEED := 0.85
 const MINION_CAP := 5
@@ -267,6 +284,7 @@ func _ready() -> void:
 		track.loop_mode=AudioStreamWAV.LOOP_FORWARD
 		track.loop_end=int(track.get_length()*track.mix_rate)
 		music_tracks.append(track)
+	load_preferences()
 	build_hud()
 	show_startup_credits()
 
@@ -290,6 +308,9 @@ func style(bg: Color, border: Color, radius: int = 6) -> StyleBoxFlat:
 	s.border_color = border
 	s.set_border_width_all(1)
 	s.set_corner_radius_all(radius)
+	s.shadow_color=Color(0.02,0.01,0.05,0.35)
+	s.shadow_size=3
+	s.shadow_offset=Vector2(0,2)
 	s.content_margin_left = 10
 	s.content_margin_right = 10
 	s.content_margin_top = 6
@@ -302,7 +323,10 @@ func label(parent: Node, text: String, pos: Vector2, size: Vector2, font_size: i
 	l.size = size
 	l.text = text
 	l.add_theme_font_size_override("font_size",font_size)
-	l.add_theme_color_override("font_color",color)
+	l.add_theme_color_override("font_color",Color.WHITE if strong_contrast else color)
+	if strong_contrast:
+		l.add_theme_constant_override("outline_size",4)
+		l.add_theme_color_override("font_outline_color",Color.BLACK)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)
 	return l
@@ -389,7 +413,7 @@ func show_creation() -> void:
 	button(menu_root,"INICIAR JORNADA",Vector2(140,407),Vector2(332,48),start_new)
 	var resume := button(menu_root,"VOLTAR",Vector2(484,407),Vector2(326,48),show_menu)
 	resume.disabled=false
-	var foot:=label(menu_root,"BETA 2.1.4 • © DAVIZEIRA",Vector2(0,505),Vector2(960,24),13,Color("8b8091"))
+	var foot:=label(menu_root,"BETA 2.5.0 • © DAVIZEIRA",Vector2(0,505),Vector2(960,24),13,Color("8b8091"))
 	foot.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 
 func add_choice(_title: String, options: Array, selected: int, pos: Vector2, cb: Callable) -> void:
@@ -474,13 +498,14 @@ func build_hud() -> void:
 	panel(hud,Vector2(304,12),Vector2(572,106))
 	objective_label = label(hud,"",Vector2(317,17),Vector2(546,96),16)
 	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button(hud,"?",Vector2(889,74),Vector2(57,44),request_hint)
 	pause_button = button(hud,"II",Vector2(889,12),Vector2(57,55),toggle_pause)
 	prompt_label = label(hud,"",Vector2(180,388),Vector2(600,35),17,Color("f1d6ac"))
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice_label = label(hud,"",Vector2(180,123),Vector2(600,50),18,Color("d9b0c4"))
 	notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	keyboard_hint = label(hud,"WASD: mover  •  MOUSE: golpe  •  E: ação  •  ESPAÇO: esquiva  •  SHIFT: correr  •  F: luz  •  TAB: mochila  •  F11: tela cheia",Vector2(0,505),Vector2(960,25),13,Color("a49ba8"))
+	keyboard_hint = label(hud,"WASD: mover  •  MOUSE: golpe  •  E: ação  •  ESPAÇO: esquiva  •  SHIFT: correr  •  F: luz  •  TAB: mochila  •  M: mapa  •  H: dica",Vector2(0,505),Vector2(960,25),13,Color("a49ba8"))
 	keyboard_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	keyboard_hint.visible = not mobile
 	reward_panel=panel(hud,Vector2(610,158),Vector2(336,96),Color(0.07,0.10,0.09,0.96))
@@ -492,7 +517,8 @@ func build_hud() -> void:
 	touch = TouchScript.new()
 	hud.add_child(touch)
 	touch.action_pressed.connect(handle_action)
-	if mobile: prompt_label.position = Vector2(270,395)
+	if mobile: prompt_label.position = Vector2(232,364)
+	if mobile: prompt_label.size=Vector2(472,44)
 	if mobile: prompt_label.size = Vector2(435,65)
 	prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	touch.enable(false)
@@ -530,6 +556,8 @@ func start_new() -> void:
 func launch_journey() -> void:
 	organizer_mode=false
 	learning_words.clear()
+	trail_seen.clear()
+	clue_levels.clear()
 	final_cell_pending=false
 	final_cell_released=false
 	prayer_seed=randi_range(1,2147000000)
@@ -560,6 +588,8 @@ func launch_journey() -> void:
 	],hide_cinema)
 
 func begin_stage(number: int) -> void:
+	pickup_time=0
+	dawn_light=0
 	if is_instance_valid(menu_root): menu_root.queue_free()
 	if is_instance_valid(modal): modal.queue_free()
 	state = "play"
@@ -580,6 +610,7 @@ func begin_stage(number: int) -> void:
 	puzzle_round = 0
 	mirror_done=false
 	field_pages.clear()
+	block_history.clear()
 	field_block=Vector2i.ZERO
 	field_remedy=false
 	field_memory_phase=0
@@ -749,7 +780,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.keycode == KEY_ESCAPE:
-		toggle_pause()
+		if state=="inventory": close_inventory()
+		elif state=="learning" and not final_cell_pending: close_learning()
+		else: toggle_pause()
 		return
 	if state != "play" or paused: return
 	match event.keycode:
@@ -759,6 +792,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_J: handle_action("attack")
 		KEY_Q: kick_ball()
 		KEY_TAB: handle_action("inventory")
+		KEY_U: undo_block()
+		KEY_M: open_map()
+		KEY_H: request_hint()
 		KEY_L: show_learning("DIARY")
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -778,6 +814,7 @@ func _process(delta: float) -> void:
 		update_final_credits(delta)
 		return
 	elapsed += delta
+	if not paused: pickup_time=maxf(0.0,pickup_time-delta)
 	paper_clock=maxf(0.0,paper_clock-delta)
 	if dragon_reveal>0.0 and not paused: dragon_reveal=maxf(0.0,dragon_reveal-delta)
 	if dragon_ashes>0.0 and not paused: dragon_ashes=maxf(0.0,dragon_ashes-delta)
@@ -792,6 +829,9 @@ func _process(delta: float) -> void:
 		if save_clock<=0:
 			save_clock=15.0
 			write_checkpoint()
+		var zone:=map_key()
+		if not trail_seen.has(zone): trail_seen[zone]={}
+		trail_seen[zone][Vector2i(player_pos/100)]=true
 		update_game(minf(delta,0.05))
 		update_prayer_effects(delta)
 	update_prayer_shader()
@@ -801,11 +841,13 @@ func _process(delta: float) -> void:
 	if lantern_on and battery>0:
 		light_radius=0.43 if stage==0 else 0.38
 		if battery<15 and sin(elapsed*13.0)>0.7: light_radius*=0.55
-	light_mat.set_shader_parameter("radius",light_radius)
+	light_mat.set_shader_parameter("radius",light_radius+0.08 if strong_contrast else light_radius)
 	light_mat.set_shader_parameter("direction",facing)
 	light_mat.set_shader_parameter("phase",(float(stage)+clampf(player_pos.x/world.size.x,0.0,1.0)) if transition else float(stage))
 	light_mat.set_shader_parameter("hope",1.0 if stage==5 and final_mode>=1 else 0.0)
-	light_mat.set_shader_parameter("dawn",1.0 if stage==5 and final_mode==3 else 0.0)
+	dawn_light=move_toward(dawn_light,1.0 if stage==5 and final_mode==3 else 0.0,1.0 if reduced else delta*0.54)
+	light_mat.set_shader_parameter("dawn",dawn_light)
+	light_mat.set_shader_parameter("still",reduced)
 	update_bubble(delta)
 	light_mat.set_shader_parameter("tension",1.0-float(hp)/MAX_HP)
 	world.queue_redraw()
@@ -943,7 +985,7 @@ func enter_phase(n: int) -> void:
 	begin_stage(n)
 	var lines: Array = []
 	for line in Narrative.INTROS[n]:
-		if str(line[0])=="Inscrição": continue
+		if str(line[0])=="Inscrição" and n!=2: continue
 		var who := str(line[0]).replace("$npc",companion_name).replace("$player",player_name)
 		lines.append([who,line[1]])
 	start_dialogue(lines)
@@ -1209,12 +1251,13 @@ func interact_tutorial() -> void:
 			start_dialogue([["Inscrição","Observe o ambiente, leia as pistas e interaja com os objetos. Nem todo desafio exige combate."]])
 		2:
 			if not inventory.has("Pilhas"): inventory.append("Pilhas")
+			animate_item("battery",player_pos)
 			advance_tutorial()
 			show_notice("Pilhas recolhidas. Abra a mochila para consultá-las.",4)
 		8:
 			if guardian_spoken: return
 			guardian_spoken=true
-			start_dialogue([["Guardião","Agora vocês conhecem as ferramentas da jornada. O portão está aberto. Sigam juntos."]],finish_tutorial)
+			start_dialogue([["Guardião","A partir daqui, apenas dois podem prosseguir."]],finish_tutorial)
 
 func finish_tutorial() -> void:
 	advance_tutorial()
@@ -1260,6 +1303,8 @@ func interact() -> void:
 			for i in range(3):
 				if not field_pages.has(i) and player_pos.distance_to(field_page_position(i))<65:
 					field_pages.append(i)
+					animate_item("page%d" % i,field_page_position(i))
+					write_checkpoint()
 					show_notice("Página recolhida: %d/3" % field_pages.size(),3)
 					return
 			if player_pos.distance_to(learning_position())<90 and field_pages.size()<3:
@@ -1277,6 +1322,8 @@ func interact() -> void:
 		if current=="E14" and not field_remedy:
 			if player_pos.distance_to(learning_position()+Vector2(-108,45))<70:
 				field_remedy=true
+				animate_item("medicine",learning_position()+Vector2(-108,45))
+				write_checkpoint()
 				show_notice("Remédio recolhido. Procure o viajante.",3)
 			elif player_pos.distance_to(learning_position())<90: show_notice("O remédio está perto da trilha.",3)
 			return
@@ -1428,7 +1475,7 @@ func update_hud() -> void:
 	var action := "AÇÃO" if mobile else "E"
 	prompt_label.text = ""
 	if stage==0:
-		objective_label.text = "FASE 0 • TUTORIAL %d/8\n%s" % [mini(tutorial_step,8),Tutorial.instruction(tutorial_step,mobile)]
+		objective_label.text = "FASE 0 • TUTORIAL %d/9\n%s" % [mini(tutorial_step+1,9),Tutorial.instruction(tutorial_step,mobile)]
 		if tutorial_step==Tutorial.DONE: objective_label.text="FASE 0 • TUTORIAL CONCLUÍDO\nAtravesse o portão e siga pela trilha."
 		elif tutorial_step in [1,2,7,8] and tutorial_near(tutorial_step): prompt_label.text="["+action+"] "+Tutorial.action_label(tutorial_step)
 		return
@@ -1460,7 +1507,7 @@ func update_hud() -> void:
 	if stage==2 and puzzle_round==2 and not gate_open:
 		goal="Procure: "+("Luz e Sombra" if mirror_done else "O Espelho da Verdade")
 		if player_pos.distance_to(learning_position())<110: prompt_label.text="["+action+"] Resolver desafio"
-		objective_label.text="FASE II — ÁGUA • Diário "+str(learning_words.size())+"/12\n"+goal
+		objective_label.text="FASE II — A Insegurança • Diário "+str(learning_words.size())+"/12\n"+goal
 		return
 	if stage==5 and boss_announced:
 		goal="Enfrente a Dúvida — o dragão."
@@ -1468,9 +1515,9 @@ func update_hud() -> void:
 		if final_mode==2: goal="Reúna-se no círculo e ore. %d%%" % int(prayer_progress/5.0*100)
 	elif stage==4 and guardian_solved: goal="3/3 • Siga pela trilha revelada."
 	elif stage==4 and puzzle_round>=3 and not predator_defeated:
-		goal="2/3 • "+("Enfrente "+Narrative.BOSSES[stage]+"." if boss_announced else "Siga até a clareira a leste.")
+		goal="3/3 • "+("Enfrente "+Narrative.BOSSES[stage]+"." if boss_announced else "Siga até a clareira a leste.")
 	elif stage==4 and gate_open:
-		goal="2/3 • Encontre o Guardião da Passagem."
+		goal="3/3 • Encontre o Guardião da Passagem."
 		if player_pos.distance_to(world.guardian_position())<112: prompt_label.text="["+action+"] Responder ao Guardião"
 	elif boss_announced: goal="Enfrente "+Narrative.BOSSES[stage]+"."
 	elif gate_open: goal="3/3 • Siga a leste"+(" e atravesse a ponte." if stage==3 else ".")
@@ -1519,7 +1566,7 @@ func update_rewards(delta: float) -> void:
 func play_sound(stream: AudioStream) -> void:
 	if sound_enabled:
 		sfx.stream = stream
-		sfx.volume_db = -11
+		sfx.volume_db = effects_volume
 		sfx.play()
 
 func toggle_pause() -> void:
@@ -1538,7 +1585,8 @@ func toggle_pause() -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button(modal,"Continuar",Vector2(326,177),Vector2(308,46),toggle_pause)
 	button(modal,"Som: "+("ligado" if sound_enabled else "desligado"),Vector2(326,235),Vector2(308,46),toggle_sound)
-	button(modal,"Voltar ao menu",Vector2(326,293),Vector2(308,46),return_to_menu)
+	button(modal,"Salvar e voltar ao menu",Vector2(326,293),Vector2(308,46),return_to_menu)
+	button(modal,"Salvar e continuar",Vector2(326,353),Vector2(308,46),func(): write_checkpoint(); toggle_pause())
 
 func toggle_sound() -> void:
 	sound_enabled = not sound_enabled
@@ -1546,6 +1594,8 @@ func toggle_sound() -> void:
 	music.stream_paused = not sound_enabled
 	if sound_enabled and not ambient.playing: ambient.play()
 	if not sound_enabled: sfx.stop()
+	elif not music.playing: music.play()
+	save_preferences()
 	toggle_pause()
 	toggle_pause()
 
@@ -1682,14 +1732,28 @@ func write_checkpoint() -> void:
 	cfg.set_value("journey","transition_pos",player_pos if transition else Vector2.ZERO)
 	cfg.set_value("journey","prayer_seed",prayer_seed)
 	cfg.set_value("journey","prayer_collected",prayer_collected)
-	var err := cfg.save(save_path)
+	if state in ["defeat","scripted_loss","intercession","bible_life"] or hp<=0: return
+	if predator_defeated and stage in [1,2,3] and not transition:
+		cfg.set_value("journey","transition_next",stage+1)
+		cfg.set_value("journey","transition_hp",hp)
+	else: Checkpoints.store_fields(self,cfg)
+	var err := Checkpoints.commit(cfg,save_path)
 	if err != OK:
+		show_notice("Falha ao salvar. Verifique o espaço disponível.",5)
 		push_warning("Não foi possível gravar o checkpoint: %s" % err)
 
 func load_checkpoint() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(save_path)!=OK:
-		return
+	var source:=save_path
+	if source==SAVE_PATH and not FileAccess.file_exists(source) and not FileAccess.file_exists(source+".bak"): source=LEGACY
+	if cfg.load(source)!=OK or not cfg.has_section("journey"):
+		cfg=ConfigFile.new()
+		if cfg.load(source+".bak")!=OK or not cfg.has_section("journey"):
+			OS.alert("Não foi possível ler o salvamento e a cópia de segurança.","Jornada")
+			return
+	trail_seen.clear()
+	clue_levels.clear()
+	var exact:bool=cfg.get_value("state","format",0)==1
 	player_name = str(cfg.get_value("journey","name","Viajante"))
 	team = clampi(int(cfg.get_value("journey","team",0)),0,3)
 	female=bool(cfg.get_value("journey","female",false))
@@ -1738,7 +1802,13 @@ func load_checkpoint() -> void:
 		companion_pos=player_pos-Vector2(45,0)
 		camera.position=player_pos
 		enemies.clear()
-		open_final_cell()
+		rescue.assign(cfg.get_value("state","rescue",[]))
+		if rescue.size()!=6: rescue=make_rescue_party(player_pos,team)
+		if cfg.get_value("state","final_cell_released",false):
+			final_cell_pending=false
+			final_cell_released=true
+			start_epilogue()
+		else: open_final_cell()
 	elif next>=2:
 		begin_stage(next-1)
 		start_transition(next)
@@ -1749,8 +1819,11 @@ func load_checkpoint() -> void:
 		camera.position=player_pos
 		camera.reset_smoothing()
 		update_hud()
-	elif saved_stage>0: enter_phase(saved_stage)
+	elif saved_stage>0 and not exact: enter_phase(saved_stage)
+	elif exact: begin_stage(saved_stage)
 	else: begin_stage(0)
+	if exact and not completed and not final_cell_pending and not final_cell_released:
+		Checkpoints.restore(self,cfg)
 	restoring_checkpoint=false
 	write_checkpoint()
 	show_notice("Checkpoint restaurado.",4)
@@ -1860,7 +1933,7 @@ func show_guardian() -> void:
 	modal.add_child(guardian_input)
 	guardian_input.text_submitted.connect(answer_guardian)
 	button(modal,"Enviar",Vector2(642,393),Vector2(112,42),func(): answer_guardian(guardian_input.text))
-	if is_junyor(): label(modal,THIRD_HINTS[4],Vector2(206,438),Vector2(550,25),13,Color("e4d3a4"))
+	label(modal,THIRD_HINTS[4],Vector2(206,438),Vector2(550,25),13,Color("e4d3a4"))
 
 func answer_guardian(answer: String) -> void:
 	if answer.strip_edges().is_empty(): return
@@ -2198,27 +2271,8 @@ func show_inventory() -> void:
 	moving=false
 	touch.enable(false)
 	modal=overlay()
-	panel(modal,Vector2(115,55),Vector2(730,430))
-	var slots: Array[String]=[]
-	for item in inventory:
-		if not slots.has(item): slots.append(item)
-	label(modal,"MOCHILA • %d/5 • %d%% de bateria" % [slots.size(),int(battery)],Vector2(140,75),Vector2(680,45),27)
-	var scroll:=ScrollContainer.new()
-	scroll.position=Vector2(140,130)
-	scroll.size=Vector2(675,275)
-	modal.add_child(scroll)
-	var rows:=VBoxContainer.new()
-	rows.custom_minimum_size=Vector2(635,0)
-	scroll.add_child(rows)
-	for item in slots:
-		var entry:=Label.new()
-		entry.text="• "+item+ (" (oportunidade utilizada)" if item=="Bíblia" and bible_used else "")
-		if item=="Pilhas": entry.text+=" ×%d" % inventory.count("Pilhas")
-		entry.add_theme_font_size_override("font_size",19)
-		rows.add_child(entry)
-	button(modal,"Usar pilhas",Vector2(140,425),Vector2(200,42),use_battery)
-	button(modal,"Diário",Vector2(355,425),Vector2(180,42),open_diary_from_inventory)
-	button(modal,"Fechar",Vector2(555,425),Vector2(260,42),close_inventory)
+	panel(modal,Vector2(80,32),Vector2(800,460))
+	Trail.bag(self)
 
 func close_inventory() -> void:
 	modal.queue_free()
@@ -2309,6 +2363,10 @@ func play_music(index: int) -> void:
 	music.volume_db=music_volume
 	if sound_enabled: music.play()
 
+func _exit_tree():
+	for stream in [sfx,music,ambient,prayer_audio]:
+		if is_instance_valid(stream): stream.stop()
+
 func show_menu() -> void:
 	state="menu"
 	paused=false
@@ -2323,13 +2381,14 @@ func show_menu() -> void:
 	panel(menu_root,Vector2(24,35),Vector2(365,465),Color(0.03,0.04,0.06,0.90))
 	label(menu_root,"OUTSIDE THE GAME",Vector2(42,52),Vector2(330,45),29,Color("e5d8c2"))
 	label(menu_root,"O ENIGMA",Vector2(42,96),Vector2(330,48),38,Color("d3b0ec"))
-	button(menu_root,"NOVA JORNADA",Vector2(48,162),Vector2(316,43),show_creation)
+	button(menu_root,"NOVA JORNADA",Vector2(48,162),Vector2(316,43),confirm_new)
 	var resume:=button(menu_root,"CONTINUAR",Vector2(48,214),Vector2(316,43),load_checkpoint)
-	resume.disabled=not FileAccess.file_exists(save_path)
+	resume.disabled=not has_journey()
+	button(menu_root,"Jornada %d de 3   ›" % slot,Vector2(420,401),Vector2(245,46),cycle_slot)
 	button(menu_root,"CONQUISTAS",Vector2(48,266),Vector2(316,43),show_achievements)
 	button(menu_root,"CONFIGURAÇÕES",Vector2(48,318),Vector2(316,43),show_settings)
 	button(menu_root,"SAIR",Vector2(48,370),Vector2(316,43),func(): get_tree().quit())
-	label(menu_root,"BETA 2.1.4 • © DAVIZEIRA",Vector2(48,454),Vector2(330,30),15,Color("cbbdcd"))
+	label(menu_root,"BETA 2.5.0 • © DAVIZEIRA",Vector2(48,454),Vector2(330,30),15,Color("cbbdcd"))
 
 func collect_reference(item_name: String) -> void:
 	if REFERENCES.has(item_name) and not discoveries.has(item_name): discoveries.append(item_name)
@@ -2389,7 +2448,7 @@ func show_bible_life() -> void:
 	touch.enable(false)
 	bubble_panel.hide()
 	modal=overlay()
-	var msg:=label(modal,"Porque sete vezes cairá o justo, e se levantará.\nProvérbios 24:16",Vector2(0,165),Vector2(960,120),26,Color("e8d7ab"))
+	var msg:=label(modal,"Porque sete vezes cairá o justo e se levantará…\nProvérbios 24:16",Vector2(0,165),Vector2(960,120),26,Color("e8d7ab"))
 	msg.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	button(modal,"LEVANTAR MAIS UMA VEZ",Vector2(315,320),Vector2(330,52),resume_intercession)
 
@@ -2418,30 +2477,77 @@ func show_achievements() -> void:
 		label(modal,"✓ "+REFERENCES[i] if found.has(REFERENCES[i]) else "— Referência desconhecida",Vector2(225,119+i*36),Vector2(510,33),17)
 	button(modal,"Voltar",Vector2(325,453),Vector2(310,44),func(): modal.queue_free())
 
+func load_preferences():
+	var cfg=ConfigFile.new()
+	if cfg.load(prefs_path)==OK:
+		for key in PREFS:
+			var value=cfg.get_value("options",key,get(key))
+			if typeof(value)==typeof(get(key)): set(key,value)
+	if save_path==SAVE_PATH:
+		slot=clampi(slot,1,3)
+		save_path="user://outside_trail_%d.cfg" % slot
+	graphics_quality=clampi(graphics_quality,0,3)
+	apply_volume()
+
+func apply_volume():
+	music.volume_db=music_volume
+	ambient.volume_db=nature_volume
+	sfx.volume_db=effects_volume
+	prayer_audio.volume_db=effects_volume
+	AudioServer.set_bus_mute(0,not sound_enabled)
+
+func save_preferences():
+	apply_volume()
+	var cfg=ConfigFile.new()
+	for key in PREFS: cfg.set_value("options",key,get(key))
+	if cfg.save(prefs_path)!=OK: push_warning("Falha ao gravar preferências.")
+
 func show_settings() -> void:
 	modal=overlay()
-	panel(modal,Vector2(235,100),Vector2(490,340))
-	label(modal,"CONFIGURAÇÕES",Vector2(260,120),Vector2(440,45),28)
-	label(modal,"Volume da música",Vector2(260,185),Vector2(420,30),18)
-	var slider:=HSlider.new()
-	slider.position=Vector2(260,230)
-	slider.size=Vector2(425,40)
-	slider.min_value=-60
-	slider.max_value=0
-	slider.value=music_volume
-	slider.value_changed.connect(func(v: float):
-		music_volume=v
-		music.volume_db=v)
-	modal.add_child(slider)
-	label(modal,"Qualidade dos detalhes",Vector2(260,280),Vector2(420,25),17)
-	var quality:=OptionButton.new()
-	quality.position=Vector2(260,310)
-	quality.size=Vector2(425,35)
-	for quality_name in ["Baixa","Média","Alta","Ultra"]: quality.add_item(quality_name)
+	panel(modal,Vector2(142,26),Vector2(676,487))
+	label(modal,"CONFIGURAÇÕES",Vector2(180,47),Vector2(600,44),26,Color("ffd572"))
+	for i in range(3):
+		var key:String=PREFS[i]
+		label(modal,["Efeitos","Ambiente","Música"][i],Vector2(180,102+54*i),Vector2(175,39),18)
+		var slider=HSlider.new()
+		slider.position=Vector2(350,102+54*i)
+		slider.size=Vector2(417,38)
+		slider.min_value=-80
+		slider.max_value=0
+		slider.value=get(key)
+		slider.value_changed.connect(func(v): set(key,float(v)); apply_volume())
+		modal.add_child(slider)
+	var quality=OptionButton.new()
+	quality.position=Vector2(350,266)
+	quality.size=Vector2(417,42)
+	for title in ["Baixa","Média","Alta","Ultra"]: quality.add_item(title)
 	quality.select(graphics_quality)
-	quality.item_selected.connect(func(i: int): graphics_quality=i)
+	quality.item_selected.connect(func(idx): graphics_quality=idx)
 	modal.add_child(quality)
-	button(modal,"Voltar",Vector2(260,365),Vector2(425,44),func(): modal.queue_free())
+	label(modal,"Detalhes",Vector2(180,266),Vector2(150,42))
+	for i in range(3):
+		var box=CheckButton.new()
+		var key:String=PREFS[i+4]
+		box.text=["Som","Reduzir movimento","Alto contraste"][i]
+		box.position=Vector2([175,308,570][i],330)
+		box.size=Vector2(125,51)
+		box.button_pressed=get(key)
+		box.toggled.connect(func(on): set(key,on); apply_volume())
+		modal.add_child(box)
+	button(modal,"Salvar e voltar",Vector2(187,417),Vector2(584,54),func(): save_preferences(); show_menu())
+
+func undo_block():
+	if Trail.active(self)!="E19" or block_history.is_empty(): return
+	var old:Vector2i=block_history.back()
+	var pos:=learning_position()+Vector2(-90,-45)+Vector2(old)*48
+	if player_pos.distance_to(pos)<28:
+		if state=="learning": close_learning()
+		show_notice("Afaste-se da casa anterior para desfazer.",3)
+		return
+	field_block=block_history.pop_back()
+	if state=="learning": close_learning()
+	write_checkpoint()
+	show_notice("Movimento desfeito.",2)
 
 func organizer_prompt() -> void:
 	if state not in ["menu","play"] or paused: return
@@ -2559,6 +2665,7 @@ func answer_riddle(value: String) -> void:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		if is_instance_valid(touch): touch.reset_contacts()
+		if mobile and state in ["inventory","learning","puzzle","dialogue","guardian"]: write_checkpoint()
 		if mobile and state=="play" and not paused:
 			write_checkpoint()
 			toggle_pause()
@@ -2619,6 +2726,7 @@ func answer_reference(answer: String) -> void:
 func complete_object(item: Dictionary) -> void:
 	if item.taken: return
 	item.taken=true
+	if Trail.ITEMS.has(item.name): animate_item(Trail.ITEMS[item.name][0],item.pos)
 	if not pickups.has(str(item.id)): pickups.append(str(item.id))
 	collect_reference(str(item.name))
 
@@ -2719,6 +2827,7 @@ func award_learning(id: String) -> void:
 		paper_pos=player_pos+Vector2(25,-12)
 		paper_word=str(learning_words[id])
 		paper_clock=3.5
+		animate_item("note",paper_pos)
 	show_reward("PALAVRA DO APRENDIZADO" if LearningData.DIRECT.has(id) else "FRAGMENTO DO APRENDIZADO",str(learning_words[id])+" • Diário atualizado automaticamente.")
 	write_checkpoint()
 
@@ -2851,6 +2960,7 @@ func interact_field_block() -> void:
 	var center:=learning_position()
 	if player_pos.distance_to(center+Vector2(-155,125))<62:
 		field_block=Vector2i.ZERO
+		block_history.clear()
 		show_notice("Mecanismo reiniciado.",2)
 		return
 	var block_pos:=field_block_position()
@@ -2862,9 +2972,58 @@ func interact_field_block() -> void:
 	if target.x<0 or target.x>3 or target.y<0 or target.y>2 or target==Vector2i(1,0) or target==Vector2i(2,1):
 		show_notice("Uma pedra fixa bloqueia este movimento.",2)
 		return
+	block_history.append(field_block)
 	field_block=target
 	if target==Vector2i(3,0):
 		# Validação pelo mesmo caminho dos outros enigmas, sem abrir um painel.
 		state="learning"
 		complete_learning("E19")
 	else: play_sound(preload("res://assets/audio/strike.wav"))
+
+func has_journey() -> bool:
+	return FileAccess.file_exists(save_path) or FileAccess.file_exists(save_path+".bak") or (save_path==SAVE_PATH and FileAccess.file_exists(LEGACY))
+
+func cycle_slot() -> void:
+	slot=slot%3+1
+	save_preferences()
+	save_path="user://outside_trail_%d.cfg" % slot
+	show_menu()
+
+func confirm_new() -> void:
+	if not has_journey():
+		show_creation()
+		return
+	modal=overlay()
+	panel(modal,Vector2(180,150),Vector2(600,220))
+	label(modal,"Substituir o progresso da jornada %d?" % slot,Vector2(206,185),Vector2(550,48),22)
+	button(modal,"Cancelar",Vector2(212,275),Vector2(245,54),show_menu)
+	button(modal,"Nova jornada",Vector2(490,275),Vector2(245,54),func(): modal.queue_free(); show_creation())
+
+func animate_item(id:String,pos:Vector2):
+	pickup_time=0.42
+	pickup_icon=id
+	pickup_pos=pos
+
+func request_hint():
+	if state!="play" or paused: return
+	var id:=Trail.active(self)
+	show_notice(Trail.hint(self,id) if not id.is_empty() else objective_label.text,6)
+
+func map_key() -> String:
+	return "t%d" % transition_next if transition else "f%d" % stage
+
+func open_map():
+	if state not in ["inventory","play"] or paused: return
+	if is_instance_valid(modal): modal.queue_free()
+	state="inventory"
+	touch.enable(false)
+	modal=overlay()
+	panel(modal,Vector2(50,34),Vector2(860,472))
+	label(modal,"MAPA   /   "+str(world.region.get("title","Trilha")),Vector2(82,56),Vector2(790,42),24,Color("ffd572"))
+	var chart=preload("res://scripts/trail_map.gd").new()
+	chart.game=self
+	chart.position=Vector2(80,102)
+	chart.size=Vector2(800,295)
+	modal.add_child(chart)
+	label(modal,"Verde • sua posição     Ocre • percurso explorado",Vector2(80,421),Vector2(570,44),17)
+	button(modal,"Voltar à trilha",Vector2(660,421),Vector2(215,48),close_inventory)
