@@ -128,7 +128,7 @@ func longitudinal(c:Node2D,g,e:Dictionary,face:Vector2,name:String,scale:float,l
 func beast(c:Node2D,g,e:Dictionary,species:int)->bool:
 	var face:Vector2=facing.enemy(e)
 	var name:String=["","wolf","polar","harpy","sabre","dragon"][clampi(species,0,5)]
-	if not e.boss:
+	if not e.boss and name!="wolf":
 		var minion:=texture("minion_"+name)
 		if minion!=null:
 			var pos:Vector2=e.pos
