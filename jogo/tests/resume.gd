@@ -53,7 +53,7 @@ func test():
   g.interact()
  var pos=g.player_pos
  await reload_game()
- print(g.stage,g.learning_words,g.field_pages,g.puzzle_round,g.player_pos)
+ print("Progresso restaurado / palavras ",g.learning_words.size()," / páginas ",g.field_pages.size())
  check(g.stage==3 and g.learning_words.has("E05") and g.field_pages==[0,1] and g.puzzle_round==1 and g.player_pos.distance_to(pos)<0.1,"Livro")
  g.begin_stage(4)
  g.puzzle_round=1
