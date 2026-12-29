@@ -77,3 +77,18 @@ func build(w)->void:
 			var area:=Rect2(at-Vector2(25,49),Vector2(50,50))
 			markers.append({"kind":"texture","pos":at,"tex":w.art.texture("structure_milestone"),"bounds":area})
 			add("milestone",area,"decoration")
+
+	# Candidate placement is deterministic and cached per region.
+	var palette:Array=[["prop_tent","prop_logs","prop_chest_prop"],["prop_fern_general","structure_logs"],["prop_rocks_general","prop_fern_general"],["prop_pillar","prop_wall","prop_ruin_arch"],["prop_wall","structure_logs"],["prop_flowers","prop_garden_arch"]][stage]
+	for t in w.trees:
+		if abs(int(t.x*0.31+t.y*0.17))%7!=0: continue
+		var origin:Vector2=t+Vector2(56,14)
+		var tex:Texture2D=w.art.texture(palette[abs(int(t.x+t.y))%palette.size()])
+		if tex==null: continue
+		var at:=origin
+		var local:=Rect2(-40,-65,80,80)
+		if not available(Rect2(at+local.position,local.size)): at=place(w,origin,local)
+		if at==Vector2.INF or w.on_ground(at): continue
+		var area:=Rect2(at+local.position,local.size)
+		decorations.append({"kind":"texture","pos":at,"tex":tex,"bounds":area})
+		add("themed_prop",area,"decoration")

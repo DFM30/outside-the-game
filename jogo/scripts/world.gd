@@ -299,13 +299,8 @@ func _draw() -> void:
 		draw_circle(boss_position(),145,Color(ground.r,ground.g,ground.b,0.12))
 		draw_arc(boss_position(),138,0,TAU,64,trail,3)
 	if game.graphics_quality>1:
-		var themed_props: Array=[["prop_tent","prop_logs","prop_chest_prop"],["prop_fern_general","structure_logs"],["prop_rocks_general","prop_fern_general"],["prop_pillar","prop_wall","prop_ruin_arch"],["prop_wall","structure_logs"],["prop_flowers","prop_garden_arch"]][stage]
-		for t in trees:
-			if not visible_area.has_point(t) or abs(int(t.x*0.31+t.y*0.17))%7!=0: continue
-			var at:=t+Vector2(56,14)
-			if on_ground(at): continue
-			var prop:Texture2D=art.texture(themed_props[abs(int(t.x+t.y))%themed_props.size()])
-			if prop!=null: sprites.append({"kind":"texture","pos":at,"tex":prop,"bounds":Rect2(at-Vector2(40,65),Vector2(80,80))})
+		for prop in layout.decorations:
+			if visible_area.intersects(prop.bounds): sprites.append(prop)
 		if not game.transition:
 			var torch:Texture2D=art.texture("prop_torch")
 			if torch!=null:
