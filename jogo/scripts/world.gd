@@ -409,7 +409,7 @@ func draw_depth_layer(stage:int,visible_area:Rect2)->void:
 					else:
 						art.actor(self,game,s.pos,s.face,game.avatar.id(game),game.moving,false)
 				elif s.get("companion",false):
-					art.actor(self,game,s.pos,game.party.eli.get("face",game.facing),"eli_f" if s.female else "eli",game.party.eli.get("moving",false) and game.state=="play" and not game.paused,true)
+					art.actor(self,game,s.pos,game.party.eli.get("face",game.facing),["sheeps","bears","eagles","tigers"][game.team]+("_f" if s.female else ""),game.party.eli.get("moving",false) and game.state=="play" and not game.paused,true)
 				else:
 					var identity:String=["sheeps","bears","eagles","tigers"][int(s.team)]+("_f" if s.female else "")
 					art.actor(self,game,s.pos,s.face,identity,s.moving and game.state=="play" and not game.paused,true)

@@ -92,7 +92,7 @@ func member(i:int,ending:bool)->void:
 		id=game.rescue[i-2].identity
 	elif not ending: id=i%2 if team==game.team else i+2
 	var female:bool=game.female if id==0 else (not game.female if id==1 else id%2==1)
-	var key:String="eli" if id==1 else ["sheeps","bears","eagles","tigers"][team]
+	var key:String=["sheeps","bears","eagles","tigers"][team]
 	var tex:Texture2D=game.avatar.atlas(game) if id==0 else Catalog.get_texture("v3","hero_"+key+("_f" if female else ""))
 	var t:=arrival(i)
 	var walking:=t>0 and t<1
