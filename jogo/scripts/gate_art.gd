@@ -16,8 +16,17 @@ static func parts(p:Vector2,gap:float,wood:bool,opened:bool)->Array[Dictionary]:
 		var tex:=Catalog.get_texture("v3",prefix+spec[0])
 		if tex==null: continue
 		var area:=bounds(tex,spec[1],spec[2])
-		entries.append({"kind":"gate_part","pos":spec[1],"contact":spec[1].y,"tex":tex,"bounds":area,"part":spec[0],"group":"gate"})
+		entries.append({"kind":"gate_part","pos":spec[1],"contact":spec[1].y,"tex":tex,"bounds":area,"part":spec[0],"group":"gate","opened":opened})
 	return entries
 
+static func opacity(entry:Dictionary,actor:Vector2)->float:
+	if entry.part!="front" or not entry.opened: return 1.0
+	var area:Rect2=entry.bounds
+	if actor.y+13>=area.end.y: return 1.0
+	var overlap:=area.intersection(Rect2(actor-Vector2(18,50),Vector2(36,63)))
+	return 1.0-0.65*clampf(overlap.get_area()/600.0,0.0,1.0)
+
 static func paint(c:Node2D,entry:Dictionary)->void:
-	c.draw_texture_rect(entry.tex,entry.bounds,false)
+	var g=c.get("game")
+	var alpha:=minf(opacity(entry,g.player_pos),opacity(entry,g.companion_pos))
+	c.draw_texture_rect(entry.tex,entry.bounds,false,Color(1,1,1,alpha))
