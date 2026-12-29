@@ -398,7 +398,7 @@ func show_creation() -> void:
 	button(menu_root,"INICIAR JORNADA",Vector2(140,407),Vector2(332,48),start_new)
 	var resume := button(menu_root,"VOLTAR",Vector2(484,407),Vector2(326,48),show_menu)
 	resume.disabled=false
-	var foot:=label(menu_root,"BETA 2.7.0 RC2 / © DAVIZEIRA",Vector2(0,505),Vector2(960,24),13,Color("8b8091"))
+	var foot:=label(menu_root,"BETA 2.7.1 / © DAVIZEIRA",Vector2(0,505),Vector2(960,24),13,Color("8b8091"))
 	foot.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 
 func add_choice(_title: String, options: Array, selected: int, pos: Vector2, cb: Callable) -> void:
@@ -2473,11 +2473,24 @@ func show_menu() -> void:
 	button(menu_root,"NOVA JORNADA",Vector2(48,162),Vector2(316,43),confirm_new)
 	var resume:=button(menu_root,"CONTINUAR",Vector2(48,214),Vector2(316,43),load_checkpoint)
 	resume.disabled=not has_journey()
-	button(menu_root,"Jornada %d de 3   ›" % slot,Vector2(420,401),Vector2(245,46),cycle_slot)
+	button(menu_root,"Jornada %d de 3   ›" % slot,Vector2(48,420),Vector2(316,40),cycle_slot)
 	button(menu_root,"CONQUISTAS",Vector2(48,266),Vector2(316,43),show_achievements)
 	button(menu_root,"CONFIGURAÇÕES",Vector2(48,318),Vector2(316,43),show_settings)
 	button(menu_root,"SAIR",Vector2(48,370),Vector2(316,43),func(): get_tree().quit())
-	label(menu_root,"BETA 2.7.0 RC2 / © DAVIZEIRA",Vector2(48,454),Vector2(330,30),15,Color("cbbdcd"))
+	label(menu_root,"BETA 2.7.1 / © DAVIZEIRA",Vector2(48,467),Vector2(330,27),14,Color("cbbdcd"))
+	panel(menu_root,Vector2(414,443),Vector2(518,57),Color(0.04,0.035,0.09,0.92))
+	var tip:=label(menu_root,"Recomendamos jogar ouvindo a playlist de Outside ao fundo.",Vector2(421,461),Vector2(504,25),15,Color("ffe2ad"))
+	tip.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	for node in menu_root.get_children():
+		if node is Button:
+			var b:Button=node
+			var icon_key:String={"NOVA JORNADA":"compass","CONTINUAR":"book","CONQUISTAS":"radiance","SAIR":"back"}.get(b.text,"")
+			if icon_key!="":
+				b.icon=preload("res://scripts/art_catalog.gd").get_texture("v3","ui_"+icon_key)
+				b.add_theme_constant_override("icon_max_width",22)
+			b.mouse_entered.connect(func():
+				if not reduced and not b.disabled: b.create_tween().tween_property(b,"modulate",Color("ffdda4"),0.12))
+			b.mouse_exited.connect(func(): b.modulate=Color.WHITE)
 
 func collect_reference(item_name: String) -> void:
 	if REFERENCES.has(item_name) and not discoveries.has(item_name): discoveries.append(item_name)

@@ -27,8 +27,8 @@ for p in (root/'scripts').glob('*.gd'):
     for ref in re.findall(r'preload\("res://([^"\n]+)"\)',p.read_text()):
         assert (root/ref).is_file(),(p,ref)
 for f in (root/'maps').glob('*.json'): json.loads(f.read_text())
-assert 'config/version="2.7.0-RC.2"' in (root/'project.godot').read_text()
-assert all(x in (root/'export_presets.cfg').read_text() for x in ['platform="Android"','platform="Windows Desktop"','version/name="2.7.0-RC.2"'])
+assert 'config/version="2.7.1"' in (root/'project.godot').read_text()
+assert all(x in (root/'export_presets.cfg').read_text() for x in ['platform="Android"','platform="Windows Desktop"','version/name="2.7.1"'])
 print('PASS: catálogo, frase, palavras distintas, ganchos de progressão e persistência, recursos, PNG 128x128, JSON, presets (estático).')
 assets=list((root/'assets/trail').glob("*.png"))
 assert len(assets)==17

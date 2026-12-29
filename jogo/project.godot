@@ -1,9 +1,9 @@
-; Outside: O Enigma — BETA 2.7.0-RC.2
+; Outside: O Enigma — BETA 2.7.1
 config_version=5
 
 [application]
 config/name="Outside The Game - O Enigma"
-config/version="2.7.0-RC.2"
+config/version="2.7.1"
 config/description="Aventura 2D de investigação, enigmas e aprendizado cristão."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")

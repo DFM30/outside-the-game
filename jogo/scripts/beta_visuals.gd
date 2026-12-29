@@ -8,35 +8,30 @@ func _draw() -> void:
 	if game==null: return
 	if mode=="camp": draw_camp()
 	else: draw_puzzle()
+const Catalog=preload("res://scripts/art_catalog.gd")
+var time:=0.0
+func _process(delta:float)->void:
+	if mode!="camp" or not is_visible_in_tree() or game==null or game.reduced: return
+	time+=delta
+	queue_redraw()
+
 func draw_camp() -> void:
-	draw_rect(Rect2(0,0,960,540),Color("142321"))
-	for i in range(170):
-		var p:=Vector2((i*137)%960,(i*89)%540)
-		if p.distance_to(Vector2(674,268))<205: continue
-		draw_circle(p,19+float(i%5)*3,Color("0c1818"))
-		draw_circle(p-Vector2(2,5),15+float(i%4)*3,Color("243a31"))
-	draw_circle(Vector2(674,270),201,Color("4c5043"))
-	draw_circle(Vector2(674,270),177,Color("3b433a"))
-	for i in range(12):
-		var p:=Vector2(674,270)+Vector2.from_angle(i*TAU/12)*172
-		draw_set_transform(p,i*TAU/12+PI/2)
-		draw_rect(Rect2(-26,-18,52,36),Color("1c2425"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-25,-18),Vector2(25,-18),Vector2(19,18),Vector2(-19,18)]),Color("857664"))
-		draw_line(Vector2(0,-18),Vector2(0,18),Color("c0a689"),2)
+	draw_texture(Catalog.get_texture("v3","menu_camp"),Vector2.ZERO)
+	var fire:=Vector2(699,308)
+	for j in range(8):
+		draw_circle(fire,10+j*9+sin(time*7+j)*2,Color(1,0.44,0.06,0.035))
+	for j in range(19):
+		var age:=fposmod(time*0.52+j*0.31,1.0)
+		draw_circle(fire+Vector2(sin(time+j*11)*17,5-age*83),1.4-age,Color(1,0.83,0.35,1-age))
+	for i in range(4):
+		var p:Vector2=[Vector2(612,310),Vector2(775,317),Vector2(650,376),Vector2(735,380)][i]
+		var key:String=["sheeps","bears_f","eagles_f","tigers"][i]
+		var frame:=4 if i<2 else 2
+		draw_set_transform(p,0,Vector2(1,0.24))
+		draw_circle(Vector2.ZERO,16,Color(0,0,0,0.50))
+		draw_set_transform(p-Vector2(0,sin(time*2+i)),0,Vector2(-1 if i==1 else 1,1))
+		draw_texture_rect_region(Catalog.get_texture("v3","hero_"+key),Rect2(-32,-60,64,64),Rect2(128*frame,0,128,128),Color("ffdeb8"))
 		draw_set_transform(Vector2.ZERO)
-	for t in range(4):
-		var center:=Vector2(674,270)+Vector2.from_angle(t*TAU/4+PI/4)*94
-		var c: Color=Teams.DATA[t].color
-		draw_circle(center,49,c.darkened(0.55))
-		for j in range(8):
-			var p:=center+Vector2.from_angle(j*TAU/8)*33
-			draw_circle(p+Vector2(2,4),8,Color("232b29"))
-			draw_circle(p,6,c)
-			draw_circle(p-Vector2(0,4),3,Color(["e2bb96","b47c57","80513a","d1a078"][j%4]))
-		draw_string(ThemeDB.fallback_font,center+Vector2(-40,5),Teams.DATA[t].name,HORIZONTAL_ALIGNMENT_CENTER,80,14,Color("f4ead9"))
-	draw_circle(Vector2(674,270),18,Color("7a6d58"))
-	draw_circle(Vector2(674,270),10,Color("32302b"))
-	draw_line(Vector2(650,270),Vector2(698,270),Color("756452"),2)
 func draw_puzzle() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("1a2628"))
 	match int(game.stage):
