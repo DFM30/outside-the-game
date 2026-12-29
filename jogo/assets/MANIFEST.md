@@ -277,3 +277,15 @@ Inventário físico antes da deduplicação. Cada linha registra caminho, dimens
 | assets/v3/rear_tigers.png | 384×128 | e4a53a349646 |
 | assets/v3/rear_tigers_f.png | 384×128 | 232a972bd598 |
 | assets/v3/state_sheeps.png | 768×128 | 65ff036c3c5e |
+
+## Vistas direcionais dos personagens / RC3
+
+A frente do guardião permanece em guardian.png. O viajante usa item_traveler.png também no painel. A esquerda espelha a direita.
+
+| Arquivo | Dimensões | SHA-256 (12 caracteres) |
+|---|---:|---|
+| assets/v3/guardian_side.png | 128×128 | a7a7fa3dc853 |
+| assets/v3/guardian_rear.png | 128×128 | 44db011a3dff |
+| assets/v3/item_traveler.png | 128×128 | 6d21b07e23b4 |
+| assets/v3/traveler_side.png | 128×128 | 9d93d1103af9 |
+| assets/v3/traveler_rear.png | 128×128 | 6c26f93a6c07 |

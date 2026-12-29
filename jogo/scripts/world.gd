@@ -114,6 +114,7 @@ func on_ground(p: Vector2) -> bool:
 	return near_branch(p,TRAIL_RADIUS)
 
 func configure(is_prologue: bool) -> void:
+	art.facing.directions.clear()
 	prologue=is_prologue
 	TRAIL_RADIUS=68.0 if game.transition or is_prologue else 128.0
 	if maps.is_empty():
@@ -540,7 +541,7 @@ static func ground_contact(s:Dictionary)->float:
 		"rune","tutorial_rune","pillar","fence": offset=20.0
 		"third": offset=25.0
 		"water_station": offset=35.0
-		"learning": offset=55.0
+		"learning": offset=32.0 if s.id=="E14" else 55.0
 		"field_object": offset=43.0 if s.id=="memory" else 30.0
 		"reference": offset=17.0
 	return s.pos.y+offset
@@ -661,7 +662,7 @@ func draw_ellipse_shadow(p: Vector2, w: float, h: float) -> void:
 
 func guardian(p: Vector2) -> void:
 	draw_ellipse_shadow(p+Vector2(0,15),21,7)
-	draw_texture_rect(art.texture("guardian"),Rect2(p-Vector2(42,62),Vector2(84,84)),false)
+	art.facing.npc(self,"guardian",p+Vector2(0,15),game.player_pos+Vector2(0,13),84)
 
 func illustrated(name:String,base:Vector2,height:float)->void:
 	var tex:=art.texture(name)

@@ -52,7 +52,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			c.draw_texture_rect(tex,Rect2(p+Vector2(-dimensions.x/2,-78),dimensions),false)
 			for i in range(5): sprite(c,"rock",p+Vector2(-80+i*40,40),37)
 		"E14":
-			sprite(c,"traveler",p,95)
+			g.world.art.facing.npc(c,"traveler",p+Vector2(0,32),g.player_pos+Vector2(0,13),95)
 
 		"E15":
 			pedestal(c,p+Vector2(0,40),72)

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Sprites em atlas, desenhados em ordem Y pelo World.
 const Sheep=preload("res://assets/v3/sheeps.gd")
+var facing=preload("res://scripts/facing_art.gd").new()
 var frames:SpriteFrames
 const Catalog=preload("res://scripts/art_catalog.gd")
 var sheets:Dictionary={}
@@ -31,7 +32,7 @@ func hero(c:Node2D,g,p:Vector2,direction:Vector2):
 	c.draw_set_transform(p,0,Vector2(-1 if suffix=="direita" and dir.x<0 else 1,1))
 	c.draw_texture_rect(sprite,Rect2(-33,-50,66,66),false,Color.WHITE)
 	c.draw_set_transform(Vector2.ZERO)
-func wolf(c:Node2D,g,e:Dictionary):
+func wolf(c:Node2D,g,e:Dictionary,face:Vector2):
 	var p:Vector2=e.pos
 	var action:="run" if e.recover<=0 and (e.alert or e.boss) else "idle"
 	var frame:=int(g.elapsed*(9.0 if action=="run" else 5.0))%5
@@ -49,7 +50,7 @@ func wolf(c:Node2D,g,e:Dictionary):
 		frame=mini(4,1+int((g.elapsed-float(e.get("defeat_at",g.elapsed)))*7))
 	var scale:=154.0 if e.boss else 81.0
 	c.draw_ellipse_shadow(p+Vector2(0,12),scale*0.32,scale*0.10)
-	var flip:float=-1 if e.face.x<0 else 1
+	var flip:float=-1 if face.x<0 else 1
 	var tint:=Color("fff7d5") if e.flash>0 and not g.reduced else Color.WHITE
 	if e.boss and e.hp<=e.max_hp*0.5: tint=Color("ffcba1")
 	if e.hp<=0: tint.a=clampf(1.0-(g.elapsed-float(e.get("defeat_at",g.elapsed)))/0.85,0,1)
@@ -111,8 +112,7 @@ func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:boo
 
 # Vistas longitudinais do mesmo tipo de criatura. As poses laterais de
 # ataque e queda continuam sendo usadas no eixo horizontal.
-func longitudinal(c:Node2D,g,e:Dictionary,name:String,scale:float,lift:float,tint:Color)->bool:
-	var face:Vector2=e.face
+func longitudinal(c:Node2D,g,e:Dictionary,face:Vector2,name:String,scale:float,lift:float,tint:Color)->bool:
 	if e.hp<=0 or absf(face.x)>absf(face.y): return false
 	var tex:=texture("view_"+name+("_front" if face.y>=0 else "_rear"))
 	if tex==null: return false
@@ -126,6 +126,7 @@ func longitudinal(c:Node2D,g,e:Dictionary,name:String,scale:float,lift:float,tin
 	return true
 
 func beast(c:Node2D,g,e:Dictionary,species:int)->bool:
+	var face:Vector2=facing.enemy(e)
 	var name:String=["","wolf","polar","harpy","sabre","dragon"][clampi(species,0,5)]
 	if not e.boss:
 		var minion:=texture("minion_"+name)
@@ -137,15 +138,15 @@ func beast(c:Node2D,g,e:Dictionary,species:int)->bool:
 			if e.hp<=0: bob=0.0
 			var tint_minion:=Color(1,0.86,0.77,fade) if e.flash>0 and not g.reduced else Color(1,1,1,fade)
 			var sz:=76.0
-			if longitudinal(c,g,e,name,sz,10.0 if species==3 else 0.0,tint_minion): return true
+			if longitudinal(c,g,e,face,name,sz,10.0 if species==3 else 0.0,tint_minion): return true
 			c.draw_ellipse_shadow(pos+Vector2(0,12),23,6)
-			c.draw_set_transform(pos-Vector2(0,bob+(10 if species==3 else 0)),0,Vector2(-1 if e.face.x<0 else 1,1))
+			c.draw_set_transform(pos-Vector2(0,bob+(10 if species==3 else 0)),0,Vector2(-1 if face.x<0 else 1,1))
 			c.draw_texture_rect_region(minion,Rect2(-sz/2,-sz*0.75,sz,sz),Rect2(frame_id*128,0,128,128),tint_minion)
 			c.draw_set_transform(Vector2.ZERO)
 			return true
 	if name=="wolf":
-		if longitudinal(c,g,e,name,154.0 if e.boss else 81.0,0.0,Color("fff7d5") if e.flash>0 and not g.reduced else Color.WHITE): return true
-		wolf(c,g,e)
+		if longitudinal(c,g,e,face,name,154.0 if e.boss else 81.0,0.0,Color("fff7d5") if e.flash>0 and not g.reduced else Color.WHITE): return true
+		wolf(c,g,e,face)
 		return true
 	var tex:=texture("boss_"+name)
 	if tex==null: return false
@@ -189,8 +190,7 @@ func beast(c:Node2D,g,e:Dictionary,species:int)->bool:
 	var tint:=Color(1,1,1,alpha)
 	if e.boss and e.hp<=e.max_hp*0.5 and species!=5: tint=Color(1,0.94,0.80,alpha)
 	if e.flash>0 and not g.reduced: tint=Color(1,1,1,alpha) if species==5 else Color(1,0.88,0.75,alpha)
-	if longitudinal(c,g,e,name,scale,lift,tint): return true
-	var face:Vector2=e.face
+	if longitudinal(c,g,e,face,name,scale,lift,tint): return true
 	c.draw_ellipse_shadow(p+Vector2(0,12),scale*0.32,scale*0.1)
 	c.draw_set_transform(p-Vector2(0,lift),0,Vector2(-1 if face.x<0 else 1,1))
 	c.draw_texture_rect_region(tex,Rect2(-scale/2,-scale*0.8,scale,scale),Rect2(frame*128,0,128,128),tint)
