@@ -381,7 +381,7 @@ func _draw() -> void:
 				draw_arc(ap+face*12.0,26.0,face.angle()-0.9,face.angle()+0.9,16,Color(1.0,0.90,0.72,float(ally.attack_fx)/0.22),3.0,true)
 	sprites.append({"kind":"person","pos":game.companion_pos,"color":game.team_color.darkened(0.35),"face":game.facing,"npc":true,"skin":3,"hair":1,"style":4 if not game.female else 2,"female":not game.female,"companion":true})
 	sprites.append({"kind":"person","pos":game.player_pos,"color":game.team_color,"face":game.facing,"npc":false,"skin":game.skin_index,"hair":game.hair_color,"style":game.hair_style,"female":game.female})
-	sprites.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.pos.y<b.pos.y)
+	sprites.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return ground_contact(a)<ground_contact(b))
 	for s in sprites:
 		match s.kind:
 			"tree": tree_sprite(s.pos)
@@ -509,6 +509,26 @@ func _draw() -> void:
 			var pt:=center+Vector2(fposmod(i*149.0+game.elapsed*(4 if stage==4 else 2),1000.0)-500.0,fposmod(i*87.0-game.elapsed*(13 if stage==4 else 3),550.0)-275.0)
 			draw_circle(pt,1.0+float(i%3)*0.3,Color(1,0.63,0.29,0.45) if stage==4 else Color(0.82,0.92,0.72,0.25))
 	if debug: draw_debug(visible_area)
+
+# Pos é a âncora lógica; a profundidade é a base desenhada, não o centro.
+static func ground_contact(s:Dictionary)->float:
+	if s.has("contact"): return float(s.contact)
+	if s.has("bounds"): return s.bounds.end.y
+	var offset:float=0.0
+	match s.kind:
+		"person": offset=13.0
+		"tree": offset=18.0
+		"rock": offset=32.0
+		"guardian": offset=15.0
+		"enemy": offset=12.0
+		"sign": offset=6.0
+		"rune","tutorial_rune","pillar","fence": offset=20.0
+		"third": offset=25.0
+		"water_station": offset=35.0
+		"learning": offset=55.0
+		"field_object": offset=43.0 if s.id=="memory" else 30.0
+		"reference": offset=17.0
+	return s.pos.y+offset
 
 func draw_animation(name:String,p:Vector2,s:float,age:float,alpha:float=1.0)->void:
 	var tex:Texture2D=art.texture(name)
