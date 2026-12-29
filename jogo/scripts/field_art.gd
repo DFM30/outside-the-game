@@ -47,12 +47,9 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			sprite(c,"book",p,76)
 
 		"E11":
-			c.draw_line(p+Vector2(0,-62),p+Vector2(0,25),Color("b48c56"),8)
-			c.draw_line(p+Vector2(-75,-40),p+Vector2(75,-40),Color("e1bd83"),6)
-			for x in [-75,75]:
-				c.draw_line(p+Vector2(x,-40),p+Vector2(x-25,5),Color("bfb094"),2)
-				c.draw_line(p+Vector2(x,-40),p+Vector2(x+25,5),Color("bfb094"),2)
-				c.draw_rect(Rect2(p+Vector2(x-28,5),Vector2(56,8)),Color("b48c56"))
+			var tex:=Catalog.get_texture("v3","rc3_balance")
+			var dimensions:Vector2=tex.get_size()*104.0/tex.get_height()
+			c.draw_texture_rect(tex,Rect2(p+Vector2(-dimensions.x/2,-78),dimensions),false)
 			for i in range(5): sprite(c,"rock",p+Vector2(-80+i*40,40),37)
 		"E14":
 			sprite(c,"traveler",p,95)

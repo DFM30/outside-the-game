@@ -607,12 +607,10 @@ func draw_bridge(water: Rect2, locked_bridge: bool) -> void:
 	if bridge_art!=null:
 		draw_texture_rect(bridge_art,Rect2(x0,y-72,length,144),false)
 	if locked_bridge and not game.gate_open:
-		draw_rect(Rect2(water.position.x-12,y-45,12,90),Color("6b4940"))
-		draw_line(Vector2(water.position.x-20,y-40),Vector2(water.position.x+8,y+40),Color("aa7260"),5)
+		illustrated("gate_wood_leaf",Vector2(water.position.x,y+45),90)
 
 func draw_fence(p:Vector2)->void:
-	draw_rect(Rect2(p,Vector2(5,17)),Color("65565a"))
-	draw_line(p+Vector2(0,6),p+Vector2(35,6),Color("584e55"),3)
+	illustrated("rc3_fence",p+Vector2(18,17),30)
 
 func draw_garden() -> void:
 	draw_circle(Vector2(1510,515),166,Color(0.29,0.26,0.31,0.12))
@@ -645,11 +643,12 @@ func guardian(p: Vector2) -> void:
 	draw_ellipse_shadow(p+Vector2(0,15),21,7)
 	draw_texture_rect(art.texture("guardian"),Rect2(p-Vector2(42,62),Vector2(84,84)),false)
 
+func illustrated(name:String,base:Vector2,height:float)->void:
+	var tex:=art.texture(name)
+	if tex!=null: draw_texture_rect(tex,GateArt.bounds(tex,base,height),false)
+
 func draw_pillar(at:Vector2)->void:
-	draw_rect(Rect2(at-Vector2(12,22),Vector2(24,42)),Color("51454c"))
-	draw_rect(Rect2(at-Vector2(15,24),Vector2(30,8)),Color("9b8382"))
-	draw_circle(at-Vector2(0,27),7,Color("72665a"))
-	draw_circle(at-Vector2(0,27),4,Color("827668"))
+	illustrated("rc3_pillar",at+Vector2(0,20),77)
 
 func draw_water_station(at:Vector2)->void:
 	for k in range(10,0,-1): draw_circle(at,16*k,Color(1,0.73,0.28,0.065))
@@ -667,8 +666,7 @@ func append_learning(sprites:Array[Dictionary],p:Vector2,id:String,title:bool=tr
 func third_marker(p: Vector2) -> void:
 	draw_circle(p,42,Color(0.75,0.55,0.26,0.16))
 	draw_arc(p,34,0,TAU,36,Color("c2a775"),2)
-	draw_rect(Rect2(p-Vector2(21,28),Vector2(42,53)),Color("57515d"))
-	draw_rect(Rect2(p-Vector2(16,22),Vector2(32,39)),Color("252431"))
+	illustrated("rc3_rune",p+Vector2(0,25),64)
 	draw_string(ThemeDB.fallback_font,p+Vector2(-7,7),"?",HORIZONTAL_ALIGNMENT_LEFT,-1,25,Color("e6cd96"))
 	draw_string(ThemeDB.fallback_font,p+Vector2(-38,44),"DESAFIO III",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("dfcdb3"))
 
@@ -677,8 +675,8 @@ func rune(p: Vector2, index: int, lit: bool) -> void:
 	var data: Dictionary=Puzzles.sequence(game.stage,game.puzzle_round)
 	var word: String=data.names[index]
 	if lit: draw_circle(p,30,Color(0.9,0.65,0.3,0.16))
-	draw_rect(Rect2(p-Vector2(16,24),Vector2(32,44)),Color("5e5864"))
-	draw_rect(Rect2(p-Vector2(12,20),Vector2(24,36)),Color("363443"))
+	illustrated("rc3_rune",p+Vector2(0,20),54)
+	draw_circle(p,14,Color(0.10,0.10,0.15,0.78))
 	glyph(p,word,c)
 	var width: float=ThemeDB.fallback_font.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
 	draw_rect(Rect2(p+Vector2(-width/2-4,25),Vector2(width+8,21)),Color(0.04,0.04,0.07,0.85))
@@ -731,29 +729,10 @@ func draw_reference(item: Dictionary) -> void:
 	match str(item.ref_id):
 		"lamp":
 			for r in [62,45,29]: draw_circle(p+Vector2(0,-65),r,Color(0.95,0.74,0.33,0.09))
-			draw_rect(Rect2(p-Vector2(4,56),Vector2(8,59)),Color("44454a"))
-			draw_rect(Rect2(p-Vector2(11,82),Vector2(22,27)),Color("302d2c"))
-			draw_rect(Rect2(p-Vector2(7,79),Vector2(14,21)),gold)
-			draw_colored_polygon(PackedVector2Array([p+Vector2(-15,-82),p+Vector2(0,-96),p+Vector2(15,-82)]),Color("38343a"))
-			draw_rect(Rect2(p-Vector2(13,0),Vector2(26,6)),stone)
-		"wardrobe":
-			draw_rect(Rect2(p-Vector2(34,73),Vector2(68,75)),Color("65432e"))
-			draw_rect(Rect2(p-Vector2(30,68),Vector2(27,63)),Color("94694a"),false,3)
-			draw_rect(Rect2(p+Vector2(3,-68),Vector2(27,63)),Color("94694a"),false,3)
-			draw_circle(p+Vector2(-6,-34),3,gold)
-			draw_circle(p+Vector2(6,-34),3,gold)
-		"lion":
-			draw_rect(Rect2(p-Vector2(28,5),Vector2(56,12)),stone.darkened(0.25))
-			draw_circle(p-Vector2(0,32),29,stone.darkened(0.25))
-			draw_circle(p-Vector2(0,34),19,stone)
-			draw_circle(p+Vector2(-6,-37),2,Color("333438"))
-			draw_circle(p+Vector2(6,-37),2,Color("333438"))
-			draw_circle(p+Vector2(0,-26),5,stone.darkened(0.35))
-		"table":
-			draw_rect(Rect2(p-Vector2(31,21),Vector2(12,30)),stone.darkened(0.2))
-			draw_rect(Rect2(p+Vector2(19,-21),Vector2(12,30)),stone.darkened(0.2))
-			draw_rect(Rect2(p-Vector2(48,31),Vector2(96,20)),stone)
-			draw_polyline(PackedVector2Array([p+Vector2(-2,-31),p+Vector2(4,-24),p+Vector2(-5,-20),p+Vector2(1,-11)]),Color("34363b"),3)
+			illustrated("rc3_lamp",p+Vector2(0,6),96)
+		"wardrobe": illustrated("rc3_wardrobe",p+Vector2(0,2),86)
+		"lion": illustrated("rc3_lion",p+Vector2(0,17),82)
+		"table": illustrated("rc3_table",p+Vector2(0,9),64)
 		"beard","bird","delight","bible","battery","battery_extra","inscription":
 			var id:String={"battery_extra":"battery","inscription":"note"}.get(item.ref_id,item.ref_id)
 			Trail.item(self,id,p,48)
@@ -859,7 +838,7 @@ func draw_tutorial() -> void:
 func draw_tutorial_rune(i:int)->void:
 	var at: Vector2=Tutorial.RUNES[i]
 	draw_circle(at,25,Color(0.8,0.65,0.3,0.18))
-	draw_rect(Rect2(at-Vector2(14,23),Vector2(28,43)),Color("615d61"))
+	illustrated("rc3_rune",at+Vector2(0,20),54)
 	draw_string(ThemeDB.fallback_font,at+Vector2(-20,7),"Chama" if i==0 else "Estrela",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("ffe1a0") if i<game.tutorial_runes else Color("e1ded6"))
 	if i==game.tutorial_runes: tutorial_beacon(at)
 
