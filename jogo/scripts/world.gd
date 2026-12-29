@@ -43,6 +43,9 @@ const FIELD_ART = preload("res://scripts/field_art.gd")
 const GateArt = preload("res://scripts/gate_art.gd")
 const VisualLayout=preload("res://scripts/visual_layout.gd")
 var layout:=VisualLayout.new()
+var static_sprites:Array[Dictionary]=[]
+var visible_sprites:Array[Dictionary]=[]
+var visible_labels:Array=[]
 
 const Teams = preload("res://scripts/teams.gd")
 const Emblems = preload("res://scripts/emblems.gd")
@@ -150,6 +153,7 @@ func configure(is_prologue: bool) -> void:
 	for i in range(mini(5500,int(size.x*size.y/1000.0))):
 		flecks.append(Vector2(rng.randf_range(12,size.x-12),rng.randf_range(12,size.y-12)))
 	layout.build(self)
+	cache_static_sprites()
 	refresh_terrain()
 	nav_signature=""
 	nav_cache.clear()
@@ -235,14 +239,19 @@ func navigation_step(p: Vector2,target: Vector2,amount: float) -> Vector2:
 func _draw() -> void:
 	if game==null or region.is_empty(): return
 	var stage: int=game.stage
+	var center: Vector2=game.camera.get_screen_center_position() if is_instance_valid(game.camera) else start_position()
+	var visible_area:=Rect2(center-Vector2(640,420),Vector2(1280,840))
+	draw_ground_layer(stage,visible_area)
+	draw_depth_layer(stage,visible_area)
+	draw_effect_layer(stage,visible_area,center)
+
+func draw_ground_layer(stage:int,visible_area:Rect2)->void:
 	var ground: Color=[Color("28352f"),Color("202f32"),Color("233743"),Color("303631"),Color("49252d"),Color("33313a")][stage]
 	var trail: Color=[Color("686051"),Color("5a554b"),Color("52616a"),Color("6d5a46"),Color("75474a"),Color("625b64")][stage]
 	if game.transition:
 		var blend:=clampf(game.player_pos.x/size.x,0,1)
 		ground=ground.lerp([Color("28352f"),Color("202f32"),Color("233743"),Color("303631"),Color("49252d"),Color("33313a")][game.transition_next],blend)
 		trail=trail.lerp(Color("625b64") if game.transition_next==5 else Color("75474a") if game.transition_next==4 else Color("52616a"),blend)
-	var center: Vector2=game.camera.get_screen_center_position() if is_instance_valid(game.camera) else start_position()
-	var visible_area:=Rect2(center-Vector2(640,420),Vector2(1280,840))
 	draw_rect(Rect2(Vector2.ZERO,size),ground.darkened(0.22))
 	var ground_area:=visible_area.intersection(Rect2(Vector2.ZERO,size))
 	var ground_tex:Texture2D=art.texture(["ground_camp","ground_forest_general","ground_water_shore","ground_ruins_general","ground_ember_general","ground_garden_general"][stage])
@@ -285,7 +294,25 @@ func _draw() -> void:
 		if game.transition_next==4:
 			for x in range(700,1450,90):
 				draw_circle(Vector2(x,320+int(x)%140),22,Color(0.55,0.10,0.14,0.12))
-	var sprites: Array[Dictionary]=[]
+func cache_static_sprites()->void:
+	static_sprites.clear()
+	var rock_key:String="structure_icerock" if game.stage==2 else ("structure_emberrock" if game.stage==4 else "structure_mossrock")
+	for r in rocks:
+		var at:=r.get_center()
+		static_sprites.append({"kind":"rock","pos":at,"tex":art.texture(rock_key),"bounds":Rect2(at-Vector2(40,48),Vector2(80,80))})
+	for t in trees:
+		static_sprites.append({"kind":"tree","pos":t,"bounds":Rect2(t-Vector2(66,106),Vector2(132,132)),"contact":t.y+18})
+	for item in layout.signs:
+		var at:Vector2=item.pos
+		static_sprites.append({"kind":"sign","pos":at,"bounds":Rect2(at-Vector2(31,56),Vector2(62,62)),"label":item.label})
+
+func draw_depth_layer(stage:int,visible_area:Rect2)->void:
+	var ground: Color=[Color("28352f"),Color("202f32"),Color("233743"),Color("303631"),Color("49252d"),Color("33313a")][stage]
+	var trail: Color=[Color("686051"),Color("5a554b"),Color("52616a"),Color("6d5a46"),Color("75474a"),Color("625b64")][stage]
+	visible_sprites.clear()
+	visible_labels.clear()
+	var sprites=visible_sprites
+	var labels=visible_labels
 	if stage==5 and not game.transition:
 		draw_set_transform(v(region.garden_offset))
 		draw_garden()
@@ -309,16 +336,10 @@ func _draw() -> void:
 					if visible_area.has_point(at):
 						draw_circle(at-Vector2(0,28),35,Color(1,0.69,0.25,0.10))
 						sprites.append({"kind":"texture","pos":at,"tex":torch,"bounds":Rect2(at-Vector2(32,57),Vector2(64,64))})
-	var labels:Array=[]
-	for r in rocks:
-		if visible_area.intersects(r):
-			var key:String="structure_icerock" if stage==2 else ("structure_emberrock" if stage==4 else "structure_mossrock")
-			sprites.append({"kind":"rock","pos":r.get_center(),"tex":art.texture(key)})
-	for item in layout.signs:
-		var at:Vector2=item.pos
-		if not visible_area.has_point(at): continue
-		sprites.append({"kind":"sign","pos":at})
-		labels.append([at,item.label])
+	for entry in static_sprites:
+		if not visible_area.grow(110).intersects(entry.bounds): continue
+		sprites.append(entry)
+		if entry.kind=="sign": labels.append([entry.pos,entry.label])
 	if stage==4 and not game.transition:
 		var g:=guardian_position()
 		for x in [g.x-220,g.x-95]:
@@ -326,8 +347,6 @@ func _draw() -> void:
 				var at:=Vector2(x,g.y+side*83)
 				sprites.append({"kind":"pillar","pos":at})
 		draw_arc(g,85,0,TAU,48,Color("a28a72"),3)
-	for p in trees:
-		if visible_area.has_point(p): sprites.append({"kind":"tree","pos":p})
 	if not game.transition:
 		sprites.append_array(GateArt.parts(gate_position(),52.0 if prologue else 65.0,stage<=1,game.gate_open))
 		if stage>0 and game.graphics_quality>0:
@@ -414,6 +433,7 @@ func _draw() -> void:
 		var origin:Vector2=entry[0]-Vector2(width/2,62)
 		draw_rect(Rect2(origin-Vector2(6,17),Vector2(width+12,23)),Color("241d19"))
 		draw_string(ThemeDB.fallback_font,origin,entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("ffedc7"))
+func draw_effect_layer(stage:int,visible_area:Rect2,center:Vector2)->void:
 	Trail.collect(self)
 	if game.paper_clock>0.0:
 		var pos: Vector2=game.paper_pos+Vector2(0,0 if game.reduced else -sin(game.paper_clock*3.0)*4.0)
