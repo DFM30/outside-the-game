@@ -1,4 +1,4 @@
-# Outside The Game / O Enigma / BETA 2.7.0 — RC2
+# Outside The Game / O Enigma / BETA 2.7.1
 
 Na edição pública, configure OUTSIDE_ORGANIZER_PIN localmente para habilitar o modo organizador. Sem a variável, o acesso fica desabilitado.
 

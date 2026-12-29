@@ -1,8 +1,10 @@
 # Outside The Game — O Enigma
 
-**BETA 2.7.0 RC2** — candidata para testes integrados.
+**BETA 2.7.1** — candidata para testes integrados.
 
 Aventura 2D de investigação, exploração e enigmas cristãos, offline.
+Recomendamos jogar ouvindo a playlist de Outside ao fundo. A trilha externa é opcional e o jogo continua offline.
+
 
 - [Projeto Godot](jogo/project.godot)
 - [Guia do jogo](jogo/README.md)

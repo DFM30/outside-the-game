@@ -298,3 +298,10 @@ A frente do guardião permanece em guardian.png. O viajante usa item_traveler.pn
 | assets/v3/gate_wood_swing.png | 320×52 | 4e01a25a16de |
 | assets/v3/cinema_ending.png | 960×320 | a06508ce1794 |
 | assets/v3/cinema_intro.png | 960×320 | a40b1d55b0fa |
+
+## Homologação 2.7.1
+
+| Arquivo | Dimensões | SHA-256 (12 caracteres) |
+|---|---:|---|
+| assets/v3/bridge_deck.png | 755×108 | 8c1ea0fc8326 |
+| assets/v3/menu_camp.png | 960×540 | 432d11dd1f27 |
