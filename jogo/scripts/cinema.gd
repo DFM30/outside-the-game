@@ -37,13 +37,15 @@ const Gate=preload("res://scripts/gate_art.gd")
 
 # Tempo e distância pertencem à cena, independentes do relógio do mapa.
 func arrival(i:int)->float:
-	return smoothstep(0.0,1.85,clock-0.075*i)
+	return smoothstep(0.0,1.35+0.12*(i%3),clock-0.105*(7-i))
 
 func position_at(i:int,ending:bool)->Vector2:
 	var end:=Vector2(132+i*56,300+(i%2)*17)
 	if ending: end.x-=24
 	var offset:=Vector2(-82,53) if ending else Vector2(-126,10)
-	return end+offset*(1.0-arrival(i))
+	var t:=arrival(i)
+	var bend:=sin(t*PI)*(9.0 if i%2 else -11.0)
+	return end+offset*(1.0-t)+Vector2(0,bend)
 
 static func stride(distance:float,walking:bool,side:bool,rear:bool)->int:
 	var base:=4 if side else (2 if rear else 0)
