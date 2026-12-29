@@ -11,6 +11,11 @@ static func sprite(c: Node2D,name: String,p: Vector2,s: float=58.0) -> void:
 	if not textures.has(name): textures[name]=Catalog.item(name,"beta21")
 	var tex:Texture2D=textures[name]
 	c.draw_texture_rect(tex,Rect2(p-Vector2(s/2.0,s/2.0),Vector2(s,s)),false)
+static func pedestal(c:Node2D,p:Vector2,height:float)->void:
+	var tex:=Catalog.get_texture("v3","rc3_pedestal")
+	if tex==null: return
+	var dimensions:Vector2=tex.get_size()*height/tex.get_height()
+	c.draw_texture_rect(tex,Rect2(p-Vector2(dimensions.x/2,dimensions.y),dimensions),false)
 static func stone(c: Node2D,p: Vector2,w: float=58,h: float=50) -> void:
 	c.draw_rect(Rect2(p-Vector2(w/2.0,h/2.0),Vector2(w,h)),Color("4c444e"))
 	c.draw_rect(Rect2(p-Vector2(w/2.0-4,h/2.0-4),Vector2(w-8,h-8)),Color("756c74"))
@@ -29,7 +34,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 		"E05":
 			for i in range(3):
 				var at:=p+Vector2(-100+i*100,-15)
-				stone(c,at,86,100)
+				pedestal(c,at+Vector2(0,55),65)
 				sprite(c,["crown","pastor","rock"][i],at,76)
 		"E08":
 			stone(c,p+Vector2(0,-35),170,77)
@@ -38,7 +43,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 				c.draw_rect(Rect2(at-Vector2(11,16),Vector2(22,32)),Color("282532"))
 				if g.lantern_on: c.draw_string(ThemeDB.fallback_font,at+Vector2(-7,6),["△","✦","◇","○","□"][i],HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color("eac87c"))
 		"E10":
-			stone(c,p,70,63)
+			pedestal(c,p+Vector2(0,52),65)
 			sprite(c,"book",p,76)
 
 		"E11":
@@ -53,16 +58,17 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			sprite(c,"traveler",p,95)
 
 		"E15":
-			stone(c,p,100,65)
-			c.draw_string(ThemeDB.fallback_font,p+Vector2(-32,5),"RETORNO",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f5e1a0"))
+			pedestal(c,p+Vector2(0,40),72)
+			c.draw_string_outline(ThemeDB.fallback_font,p+Vector2(-32,58),"RETORNO",HORIZONTAL_ALIGNMENT_LEFT,-1,14,5,Color("211d25"))
+			c.draw_string(ThemeDB.fallback_font,p+Vector2(-32,58),"RETORNO",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f5e1a0"))
 
 		"E16":
 			for i in range(4):
 				var at:=p+Vector2(-93+i*62,-23)
-				stone(c,at,58,88)
+				pedestal(c,at+Vector2(0,43),54)
 				sprite(c,["flood","birth","creation","exodus"][i],at,58)
 		"E18":
-			stone(c,p,360,110)
+			
 			c.draw_texture_rect(MORSE,Rect2(p-Vector2(165,36),Vector2(330,72)),false)
 
 		"E19":
@@ -76,7 +82,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			c.draw_line(p+Vector2(-155,125),p+Vector2(-155,103),Color("d6b16b"),5)
 			c.draw_circle(p+Vector2(-155,103),6,Color("b64e54"))
 		"E21":
-			stone(c,p,190,90)
+			pedestal(c,p+Vector2(0,62),76)
 			sprite(c,"verse",p,90)
 
 
@@ -103,14 +109,15 @@ static func paint_object(c:Node2D,g,s:Dictionary)->void:
 			Trail.item(c,"page%d"%s.index,at,44,true)
 		"remedy": Trail.item(c,"medicine",at,55)
 		"memory_start":
-			stone(c,at,140,70)
-			c.draw_string(ThemeDB.fallback_font,at+Vector2(-55,5),"LEMBRANÇAS",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("f5e1a0"))
+			pedestal(c,at+Vector2(0,42),70)
+			c.draw_string_outline(ThemeDB.fallback_font,at+Vector2(-55,59),"LEMBRANÇAS",HORIZONTAL_ALIGNMENT_LEFT,-1,15,5,Color("211d25"))
+			c.draw_string(ThemeDB.fallback_font,at+Vector2(-55,59),"LEMBRANÇAS",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("f5e1a0"))
 		"memory":
 			var icons: Array=["chest_open","book","vase_short","candle_off","statue"] if g.field_memory_phase==2 else ["chest_closed","book","vase_tall","candle_on","statue"]
-			stone(c,at+Vector2(0,31),75,25)
+			pedestal(c,at+Vector2(0,54),40)
 			sprite(c,icons[s.index],at,87)
 			c.draw_string(ThemeDB.fallback_font,at+Vector2(-5,50),str(s.index+1),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("e5d6a5"))
 		"morse_ref":
-			stone(c,at,130,90)
+			pedestal(c,at+Vector2(0,40),72)
 			sprite(c,"book",at+Vector2(0,-8),70)
 			c.draw_string(ThemeDB.fallback_font,at+Vector2(-57,35),"ALFABETO MORSE",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("fff0ba"))
