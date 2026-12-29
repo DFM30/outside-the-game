@@ -626,9 +626,11 @@ func draw_bridge(water: Rect2, locked_bridge: bool) -> void:
 	var y: float=region.bridge_y
 	var x0:=water.position.x-28
 	var length:=water.size.x+56
-	var bridge_art:Texture2D=art.texture("structure_bridge")
+	var bridge_art:Texture2D=art.texture("bridge_deck")
 	if bridge_art!=null:
-		draw_texture_rect(bridge_art,Rect2(x0,y-72,length,144),false)
+		# Recortar a parte central sem deformar as tábuas. Pés em y+13.
+		var src:=Rect2((bridge_art.get_width()-length)/2,0,length,108)
+		draw_texture_rect_region(bridge_art,Rect2(x0,y-41,length,108),src)
 	if locked_bridge and absf(water.position.x-gate_position().x)>60:
 		GateArt.swing(self,Vector2(water.position.x,y-45),90,true,hinges.progress("main",game.gate_open,game.elapsed,game.reduced))
 
