@@ -26,10 +26,10 @@ func atlas(g)->Texture2D:
 	var output:Image=original[name].duplicate()
 	for n in range(6):
 		var x:=n*128
-		var y:int=[48,47,47,45,48,49][n]
+		var y:int=[52,51,51,49,52,53][n]
 		var center:int=[64,65,64,64,68,75][n]
 		# Retain the original outfit and its walking frames.
-		output.fill_rect(Rect2i(x,0,128,y-5),Color.TRANSPARENT)
+		output.fill_rect(Rect2i(x,0,128,y+2),Color.TRANSPARENT)
 		var head:=colored_head(g,n/2)
 		output.blend_rect(head,Rect2i(0,0,52,45),Vector2i(x+center-26,y-45))
 	cached=ImageTexture.create_from_image(output)
@@ -65,7 +65,7 @@ func combat_atlas(g,kind:String,base:Texture2D)->Texture2D:
 	var output:Image=base.get_image().duplicate()
 	output.convert(Image.FORMAT_RGBA8)
 	var centers:Array=[64,65,64,64,68,75]
-	var bottoms:Array=[48,48,48,48,48,48]
+	var bottoms:Array=[52,52,52,52,52,52]
 	var directions:Array=[0,0,1,1,2,2]
 	if kind=="state":
 		centers=[65,49,64,82,52,98]
@@ -87,10 +87,10 @@ func combat_atlas(g,kind:String,base:Texture2D)->Texture2D:
 		var center:int=centers[n]
 		var bottom:int=bottoms[n]
 		# Only replace the head zone: weapons and arms outside it remain intact.
-		var left:=clampi(center-28,0,127)
-		var top:=maxi(0,bottom-49)
-		var right:=mini(128,center+28)
-		output.fill_rect(Rect2i(n*128+left,top,right-left,bottom-top-5),Color.TRANSPARENT)
+		var left:=clampi(center-32,0,127)
+		var top:=maxi(0,bottom-60)
+		var right:=mini(128,center+32)
+		output.fill_rect(Rect2i(n*128+left,top,right-left,bottom-top+1),Color.TRANSPARENT)
 		output.blend_rect(head,Rect2i(0,0,52,45),Vector2i(n*128+center-26,bottom-45))
 	var result:=ImageTexture.create_from_image(output)
 	action_cache[key]=result
