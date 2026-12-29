@@ -1,6 +1,6 @@
 extends RefCounted
 ## Internal balance. Do not expose affinity to the player.
-const EAGLE_FRAMES = [preload("res://assets/beta21/eagle_0.png"),preload("res://assets/beta21/eagle_1.png"),preload("res://assets/beta21/eagle_2.png"),preload("res://assets/beta21/eagle_3.png")]
+const EAGLE_FRAMES = [preload("res://assets/beta21/eagle_emblem.png"),preload("res://assets/beta21/eagle_1.png"),preload("res://assets/beta21/eagle_2.png"),preload("res://assets/beta21/eagle_1.png")]
 const KINDS = ["", "wolf", "polar", "harpy", "sabre", "dragon"]
 const LIFE = [0, 160, 205, 175, 195, 280]
 const TESTIMONIES = [

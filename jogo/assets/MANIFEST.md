@@ -258,3 +258,7 @@ Inventário físico antes da deduplicação. Cada linha registra caminho, dimens
 - assets/beta21/eagle_0.png = assets/beta21/eagle_emblem.png
 - assets/beta21/eagle_1.png = assets/beta21/eagle_3.png
 - assets/beta21/page.png = assets/beta21/scroll.png = assets/beta21/verse.png
+
+## Aliases após C12
+
+- beta21: eagle_0 → eagle_emblem; eagle_3 → eagle_1; page/scroll → verse (resolução via catálogo; preloads de predadores atualizados). Os quatro arquivos redundantes foram removidos.
