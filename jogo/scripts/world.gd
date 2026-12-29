@@ -54,6 +54,7 @@ func rect(a: Array) -> Rect2:
 func start_position() -> Vector2: return v(region.start)
 func gate_position() -> Vector2: return v(region.gate)
 func exit_position() -> Vector2: return v(region.exit)
+func torch_position(side:int)->Vector2: return gate_position()+Vector2(98,float(side)*(92 if prologue else 105))
 func guardian_position() -> Vector2: return v(region.get("guardian",region.third))
 func boss_position() -> Vector2: return v(region.get("boss",region.exit))
 func prayer_position() -> Vector2: return v(region.get("prayer",region.exit))
@@ -306,7 +307,7 @@ func _draw() -> void:
 			var torch:Texture2D=art.texture("prop_torch")
 			if torch!=null:
 				for side in [-1,1]:
-					var at:=gate_position()+Vector2(0,side*110)
+					var at:=torch_position(side)
 					if visible_area.has_point(at):
 						draw_circle(at-Vector2(0,28),35,Color(1,0.69,0.25,0.10))
 						sprites.append({"kind":"texture","pos":at,"tex":torch,"bounds":Rect2(at-Vector2(32,57),Vector2(64,64))})

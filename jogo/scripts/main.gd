@@ -3341,7 +3341,7 @@ func update_world_lights():
 	world_lights[0].position=player_pos+facing*35
 	for side in range(2):
 		world_lights[side+1].enabled=active
-		world_lights[side+1].position=world.gate_position()+Vector2(0,(-1 if side==0 else 1)*110-20)
+		world_lights[side+1].position=world.torch_position(-1 if side==0 else 1)-Vector2(0,28)
 
 func current_waypoint()->Vector2:
 	return Exploration.waypoint(self)
