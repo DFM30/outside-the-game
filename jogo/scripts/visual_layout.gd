@@ -58,7 +58,19 @@ func build(w)->void:
 			add("reference_"+item.id,Rect2(w.v(item.pos)-Vector2(48,96),Vector2(96,120)),"clue")
 	# Landscape is reserved before extra decoration, so it cannot cover original rocks.
 	for r in w.rocks: add("rock",Rect2(r.get_center()-Vector2(40,48),Vector2(80,80)),"landscape")
-	for t in w.trees: add("tree",Rect2(t-Vector2(66,106),Vector2(132,132)),"landscape")
+	var kept:Array[Vector2]=[]
+	for t in w.trees:
+		var area:=Rect2(t-Vector2(66,106),Vector2(132,132))
+		var obstructs:=false
+		for z in zones:
+			if z.group in ["clue","gate","torch","pressure","structure"] and area.intersects(z.bounds):
+				obstructs=true
+				break
+		if obstructs: continue
+		kept.append(t)
+		add("tree",area,"landscape")
+	# Tree positions are decorative only; collision continues to use region terrain.
+	w.trees.assign(kept)
 	for item in w.region.landmarks:
 		var origin:Vector2=w.v(item[0])
 		var width:=ThemeDB.fallback_font.get_string_size(item[1],HORIZONTAL_ALIGNMENT_LEFT,-1,14).x

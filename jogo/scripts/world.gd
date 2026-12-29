@@ -56,7 +56,7 @@ func rect(a: Array) -> Rect2:
 func start_position() -> Vector2: return v(region.start)
 func gate_position() -> Vector2: return v(region.gate)
 func exit_position() -> Vector2: return v(region.exit)
-func torch_position(side:int)->Vector2: return gate_position()+Vector2(98,float(side)*(92 if prologue else 105))
+func torch_position(side:int)->Vector2: return gate_position()+Vector2(-98 if game.stage==5 else 98,float(side)*(92 if prologue else 105))
 func guardian_position() -> Vector2: return v(region.get("guardian",region.third))
 func boss_position() -> Vector2: return v(region.get("boss",region.exit))
 func prayer_position() -> Vector2: return v(region.get("prayer",region.exit))
