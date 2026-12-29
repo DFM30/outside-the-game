@@ -59,7 +59,7 @@ func rect(a: Array) -> Rect2:
 func start_position() -> Vector2: return v(region.start)
 func gate_position() -> Vector2: return v(region.gate)
 func exit_position() -> Vector2: return v(region.exit)
-func torch_position(side:int)->Vector2: return gate_position()+Vector2(-98 if game.stage==5 else 98,float(side)*(92 if prologue else 105))
+func torch_position(side:int)->Vector2: return gate_position()+Vector2(-150 if game.stage==4 else (-98 if game.stage==5 else 98),float(side)*(92 if prologue else 105))
 func guardian_position() -> Vector2: return v(region.get("guardian",region.third))
 func boss_position() -> Vector2: return v(region.get("boss",region.exit))
 func prayer_position() -> Vector2: return v(region.get("prayer",region.exit))
@@ -318,7 +318,7 @@ func draw_depth_layer(stage:int,visible_area:Rect2)->void:
 		draw_garden()
 		var offset:=v(region.garden_offset)
 		var cottage:=art.texture("structure_cottage")
-		if cottage!=null: sprites.append({"kind":"texture","pos":offset+Vector2(1510,351),"tex":cottage,"bounds":Rect2(offset+Vector2(1275,44),Vector2(470,307))})
+		if cottage!=null: sprites.append({"kind":"texture","pos":rect(region.house).get_center(),"tex":cottage,"bounds":rect(region.house)})
 		for i in range(10):
 			for y in [363,705]: sprites.append({"kind":"fence","pos":offset+Vector2(1310+i*42,y)})
 		draw_set_transform(Vector2.ZERO)
@@ -626,11 +626,11 @@ func draw_bridge(water: Rect2, locked_bridge: bool) -> void:
 	var bridge_art:Texture2D=art.texture("structure_bridge")
 	if bridge_art!=null:
 		draw_texture_rect(bridge_art,Rect2(x0,y-72,length,144),false)
-	if locked_bridge and not game.gate_open:
+	if locked_bridge and not game.gate_open and absf(water.position.x-gate_position().x)>60:
 		illustrated("gate_wood_leaf",Vector2(water.position.x,y+45),90)
 
 func draw_fence(p:Vector2)->void:
-	illustrated("rc3_fence",p+Vector2(18,17),30)
+	illustrated("rc3_fence",p+Vector2(18,19),22.8)
 
 func draw_garden() -> void:
 	draw_circle(Vector2(1510,515),166,Color(0.29,0.26,0.31,0.12))

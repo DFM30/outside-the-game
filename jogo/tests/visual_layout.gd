@@ -21,7 +21,8 @@ func audit(g,label:String):
 			# Trees intersect other trees by design. Gate parts overlap at hinges.
 			# Audit all pairs; only the guarantees of the new placement are assertions.
 			expect(a.group!="decoration" and b.group!="decoration",label+" decoração "+str([a.id,b.id]))
-			expect(not (a.group=="gate" and b.group=="torch"),label+" portão/tocha")
+			expect(not (a.group=="gate" and b.group in ["torch","structure"]),label+" portão/estrutura")
+			expect(not (a.group=="torch" and b.group=="structure"),label+" tocha/estrutura")
 	print(label," / objetos ",z.size()," / interseções ",counts)
 	# Expose a representative crossing per class, including unresolved old scenery.
 	for key in samples: print("  ",key," / ",samples[key])
