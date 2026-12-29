@@ -40,12 +40,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 		"E10":
 			stone(c,p,70,63)
 			sprite(c,"book",p,76)
-			for i in range(3):
-				if not g.field_pages.has(i):
-					var at: Vector2=g.field_page_position(i)
-					# Small weathered fragment beside debris; no glowing collectible marker.
-					sprite(c,"rock",at+Vector2(16,-9),35)
-					Trail.item(c,"page%d" % i,at,44,true)
+
 		"E11":
 			c.draw_line(p+Vector2(0,-62),p+Vector2(0,25),Color("b48c56"),8)
 			c.draw_line(p+Vector2(-75,-40),p+Vector2(75,-40),Color("e1bd83"),6)
@@ -56,19 +51,11 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			for i in range(5): sprite(c,"rock",p+Vector2(-80+i*40,40),37)
 		"E14":
 			sprite(c,"traveler",p,95)
-			if not g.field_remedy: Trail.item(c,"medicine",p+Vector2(-108,45),55)
+
 		"E15":
 			stone(c,p,100,65)
 			c.draw_string(ThemeDB.fallback_font,p+Vector2(-32,5),"RETORNO",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("f5e1a0"))
-			var start: Vector2=g.memory_start_position()
-			stone(c,start,140,70)
-			c.draw_string(ThemeDB.fallback_font,start+Vector2(-55,5),"LEMBRANÇAS",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("f5e1a0"))
-			var objects: Array=["chest_open","book","vase_short","candle_off","statue"] if g.field_memory_phase==2 else ["chest_closed","book","vase_tall","candle_on","statue"]
-			for i in range(5):
-				var at: Vector2=g.memory_object_position(i)
-				stone(c,at+Vector2(0,31),75,25)
-				sprite(c,objects[i],at,87)
-				c.draw_string(ThemeDB.fallback_font,at+Vector2(-5,50),str(i+1),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("e5d6a5"))
+
 		"E16":
 			for i in range(4):
 				var at:=p+Vector2(-93+i*62,-23)
@@ -77,10 +64,7 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 		"E18":
 			stone(c,p,360,110)
 			c.draw_texture_rect(MORSE,Rect2(p-Vector2(165,36),Vector2(330,72)),false)
-			var ref: Vector2=g.morse_reference_position()
-			stone(c,ref,130,90)
-			sprite(c,"book",ref+Vector2(0,-8),70)
-			c.draw_string(ThemeDB.fallback_font,ref+Vector2(-57,35),"ALFABETO MORSE",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("fff0ba"))
+
 		"E19":
 			for y in range(3):
 				for x in range(4):
@@ -95,3 +79,38 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			stone(c,p,190,90)
 			sprite(c,"verse",p,90)
 
+
+# Remote puzzle objects must participate in the same depth queue as actors.
+static func objects(g,p:Vector2,id:String)->Array[Dictionary]:
+	var out:Array[Dictionary]=[]
+	match id:
+		"E10":
+			for i in range(3):
+				if not g.field_pages.has(i): out.append({"kind":"field_object","id":"page","index":i,"pos":g.field_page_position(i)})
+		"E14":
+			if not g.field_remedy: out.append({"kind":"field_object","id":"remedy","pos":p+Vector2(-108,45)})
+		"E15":
+			out.append({"kind":"field_object","id":"memory_start","pos":g.memory_start_position()})
+			for i in range(5): out.append({"kind":"field_object","id":"memory","index":i,"pos":g.memory_object_position(i)})
+		"E18": out.append({"kind":"field_object","id":"morse_ref","pos":g.morse_reference_position()})
+	return out
+
+static func paint_object(c:Node2D,g,s:Dictionary)->void:
+	var at:Vector2=s.pos
+	match s.id:
+		"page":
+			sprite(c,"rock",at+Vector2(16,-9),35)
+			Trail.item(c,"page%d"%s.index,at,44,true)
+		"remedy": Trail.item(c,"medicine",at,55)
+		"memory_start":
+			stone(c,at,140,70)
+			c.draw_string(ThemeDB.fallback_font,at+Vector2(-55,5),"LEMBRANÇAS",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("f5e1a0"))
+		"memory":
+			var icons: Array=["chest_open","book","vase_short","candle_off","statue"] if g.field_memory_phase==2 else ["chest_closed","book","vase_tall","candle_on","statue"]
+			stone(c,at+Vector2(0,31),75,25)
+			sprite(c,icons[s.index],at,87)
+			c.draw_string(ThemeDB.fallback_font,at+Vector2(-5,50),str(s.index+1),HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("e5d6a5"))
+		"morse_ref":
+			stone(c,at,130,90)
+			sprite(c,"book",at+Vector2(0,-8),70)
+			c.draw_string(ThemeDB.fallback_font,at+Vector2(-57,35),"ALFABETO MORSE",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("fff0ba"))

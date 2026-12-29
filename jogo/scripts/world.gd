@@ -281,9 +281,15 @@ func _draw() -> void:
 		if game.transition_next==4:
 			for x in range(700,1450,90):
 				draw_circle(Vector2(x,320+int(x)%140),22,Color(0.55,0.10,0.14,0.12))
+	var sprites: Array[Dictionary]=[]
 	if stage==5 and not game.transition:
 		draw_set_transform(v(region.garden_offset))
 		draw_garden()
+		var offset:=v(region.garden_offset)
+		var cottage:=art.texture("structure_cottage")
+		if cottage!=null: sprites.append({"kind":"texture","pos":offset+Vector2(1510,351),"tex":cottage,"bounds":Rect2(offset+Vector2(1275,44),Vector2(470,307))})
+		for i in range(10):
+			for y in [363,705]: sprites.append({"kind":"fence","pos":offset+Vector2(1310+i*42,y)})
 		draw_set_transform(Vector2.ZERO)
 	if not game.transition and stage in [1,2,3,4]:
 		draw_circle(boss_position(),145,Color(ground.r,ground.g,ground.b,0.12))
@@ -295,7 +301,7 @@ func _draw() -> void:
 			var at:=t+Vector2(56,14)
 			if on_ground(at): continue
 			var prop:Texture2D=art.texture(themed_props[abs(int(t.x+t.y))%themed_props.size()])
-			if prop!=null: draw_texture_rect(prop,Rect2(at-Vector2(40,65),Vector2(80,80)),false)
+			if prop!=null: sprites.append({"kind":"texture","pos":at,"tex":prop,"bounds":Rect2(at-Vector2(40,65),Vector2(80,80))})
 		if not game.transition:
 			var torch:Texture2D=art.texture("prop_torch")
 			if torch!=null:
@@ -303,8 +309,7 @@ func _draw() -> void:
 					var at:=gate_position()+Vector2(0,side*110)
 					if visible_area.has_point(at):
 						draw_circle(at-Vector2(0,28),35,Color(1,0.69,0.25,0.10))
-						draw_texture_rect(torch,Rect2(at-Vector2(32,57),Vector2(64,64)),false)
-	var sprites: Array[Dictionary]=[]
+						sprites.append({"kind":"texture","pos":at,"tex":torch,"bounds":Rect2(at-Vector2(32,57),Vector2(64,64))})
 	var labels:Array=[]
 	for r in rocks:
 		if visible_area.intersects(r):
@@ -321,10 +326,7 @@ func _draw() -> void:
 		for x in [g.x-220,g.x-95]:
 			for side in [-1,1]:
 				var at:=Vector2(x,g.y+side*83)
-				draw_rect(Rect2(at-Vector2(12,22),Vector2(24,42)),Color("51454c"))
-				draw_rect(Rect2(at-Vector2(15,24),Vector2(30,8)),Color("9b8382"))
-				draw_circle(at-Vector2(0,27),7,Color("72665a"))
-				draw_circle(at-Vector2(0,27),4,Color("827668"))
+				sprites.append({"kind":"pillar","pos":at})
 		draw_arc(g,85,0,TAU,48,Color("a28a72"),3)
 	for p in trees:
 		if visible_area.has_point(p): sprites.append({"kind":"tree","pos":p})
@@ -335,13 +337,16 @@ func _draw() -> void:
 			if marker!=null:
 				for pt in Exploration.beacons(game):
 					var at:Vector2=pt+Vector2(-32,-19)
-					if visible_area.has_point(at): draw_texture_rect(marker,Rect2(at-Vector2(25,49),Vector2(50,50)),false)
+					if visible_area.has_point(at): sprites.append({"kind":"texture","pos":at,"tex":marker,"bounds":Rect2(at-Vector2(25,49),Vector2(50,50))})
 	if game.transition:
 		for item in game.transition_items:
 			if item.taken and item.ref_id in ["battery","battery_extra","bible","beard","bird","inscription"]: continue
 			sprites.append({"kind":"reference","pos":item.pos,"item":item})
 	elif prologue:
-		draw_tutorial()
+		var tutorial_pos:Vector2=guardian_position() if game.tutorial_step>=8 else Tutorial.TARGETS[game.tutorial_step]
+		if game.tutorial_step==7:
+			for i in range(2): sprites.append({"kind":"tutorial_rune","pos":Tutorial.RUNES[i],"index":i})
+		else: sprites.append({"kind":"tutorial","pos":tutorial_pos})
 		for member in game.party.friends:
 			sprites.append({"kind":"person","pos":member.pos,"face":member.face,"npc":true,"female":member.female,"team":member.team,"moving":member.moving})
 		sprites.append({"kind":"guardian","pos":guardian_position()+Vector2(-14,36)})
@@ -352,21 +357,13 @@ func _draw() -> void:
 				# No luminous marker; rendered behind the y-sorted foliage.
 				Trail.item(self,"note" if stage<=4 else "chest_closed",at,38,true)
 		var points:=puzzle_positions()
-		for i in range(points.size()): rune(points[i],i,game.lit_runes.has(i))
-		if stage==2 and game.puzzle_round<2:
-			var at:Vector2=game.learning_position()
-			for k in range(10,0,-1): draw_circle(at,16*k,Color(1,0.73,0.28,0.065))
-			for side in [-1,1]:
-				for j in range(5):
-					var pt:Vector2=at+Vector2(side*(128+j*7),j*28-98)
-					draw_texture_rect(HD_ROCK,Rect2(pt,Vector2(52,48)),false,Color("949bca"))
-			draw_texture_rect(preload("res://assets/moon/stone.png"),Rect2(at-Vector2(90,145),Vector2(180,180)),false)
-			draw_string(ThemeDB.fallback_font,at+Vector2(-82,54),"PONTE SUBMERSA" if game.puzzle_round==0 else "CÓDIGO DAS ÁGUAS",HORIZONTAL_ALIGNMENT_CENTER,180,14,Color("ffe4a6"))
-		if game.puzzle_round==2 and stage==1: third_marker(third_position())
-		if stage==2 and game.puzzle_round==2: learning_marker(game.learning_position(),"E08" if game.mirror_done else "E02")
-		if stage>=3 and game.puzzle_round<3: learning_marker(game.learning_position(),str(LearningData.PHASES[stage][game.puzzle_round]))
+		for i in range(points.size()): sprites.append({"kind":"rune","pos":points[i],"index":i})
+		if stage==2 and game.puzzle_round<2: sprites.append({"kind":"water_station","pos":game.learning_position()})
+		if game.puzzle_round==2 and stage==1: sprites.append({"kind":"third","pos":third_position()})
+		if stage==2 and game.puzzle_round==2: append_learning(sprites,game.learning_position(),"E08" if game.mirror_done else "E02")
+		if stage>=3 and game.puzzle_round<3: append_learning(sprites,game.learning_position(),str(LearningData.PHASES[stage][game.puzzle_round]))
 		# As lembranças são objetos do mundo: não desaparecem ao trocar de desafio.
-		if stage==4 and game.puzzle_round!=1: FIELD_ART.paint(self,game,v(region.learning_sites[1]),"E15")
+		if stage==4 and game.puzzle_round!=1: append_learning(sprites,v(region.learning_sites[1]),"E15",false)
 		if stage==5 and game.puzzle_round>=1: sprites.append_array(GateArt.parts(v(region.learning_sites[1])+Vector2(155,25),65.0,false,game.puzzle_round>=2))
 		if stage==1 and game.farol_glow:
 			for r in [65,45,25]: draw_circle(third_position(),r,Color(0.95,0.76,0.3,0.12))
@@ -400,6 +397,18 @@ func _draw() -> void:
 					var identity:String=["sheeps","bears","eagles","tigers"][int(s.team)]+("_f" if s.female else "")
 					art.actor(self,game,s.pos,s.face,identity,s.moving and game.state=="play" and not game.paused,true)
 			"gate_part": GateArt.paint(self,s)
+			"texture": draw_texture_rect(s.tex,s.bounds,false)
+			"pillar": draw_pillar(s.pos)
+			"rune": rune(s.pos,s.index,game.lit_runes.has(s.index))
+			"third": third_marker(s.pos)
+			"water_station": draw_water_station(s.pos)
+			"learning":
+				if s.title: learning_marker(s.pos,s.id)
+				else: FIELD_ART.paint(self,game,s.pos,s.id)
+			"field_object": FIELD_ART.paint_object(self,game,s)
+			"tutorial": draw_tutorial()
+			"tutorial_rune": draw_tutorial_rune(s.index)
+			"fence": draw_fence(s.pos)
 			"reference": draw_reference(s.item)
 			"sign": draw_texture_rect(art.texture("structure_sign"),Rect2(s.pos-Vector2(31,56),Vector2(62,62)),false)
 			"rock": draw_texture_rect(s.tex,Rect2(s.pos-Vector2(40,48),Vector2(80,80)),false)
@@ -586,15 +595,11 @@ func draw_bridge(water: Rect2, locked_bridge: bool) -> void:
 		draw_rect(Rect2(water.position.x-12,y-45,12,90),Color("6b4940"))
 		draw_line(Vector2(water.position.x-20,y-40),Vector2(water.position.x+8,y+40),Color("aa7260"),5)
 
+func draw_fence(p:Vector2)->void:
+	draw_rect(Rect2(p,Vector2(5,17)),Color("65565a"))
+	draw_line(p+Vector2(0,6),p+Vector2(35,6),Color("584e55"),3)
+
 func draw_garden() -> void:
-	# Casa cenográfica: a colisão impede entrar na área da fachada.
-	var cottage:Texture2D=art.texture("structure_cottage")
-	if cottage!=null: draw_texture_rect(cottage,Rect2(1275,44,470,307),false)
-	for i in range(10):
-		var x:=1310+i*42
-		for y in [363,705]:
-			draw_rect(Rect2(x,y,5,17),Color("65565a"))
-			draw_line(Vector2(x,y+6),Vector2(x+35,y+6),Color("584e55"),3)
 	draw_circle(Vector2(1510,515),166,Color(0.29,0.26,0.31,0.12))
 	draw_arc(Vector2(1510,515),160,0,TAU,64,Color("756b75"),2)
 	for i in range(30):
@@ -624,6 +629,25 @@ func draw_ellipse_shadow(p: Vector2, w: float, h: float) -> void:
 func guardian(p: Vector2) -> void:
 	draw_ellipse_shadow(p+Vector2(0,15),21,7)
 	draw_texture_rect(art.texture("guardian"),Rect2(p-Vector2(42,62),Vector2(84,84)),false)
+
+func draw_pillar(at:Vector2)->void:
+	draw_rect(Rect2(at-Vector2(12,22),Vector2(24,42)),Color("51454c"))
+	draw_rect(Rect2(at-Vector2(15,24),Vector2(30,8)),Color("9b8382"))
+	draw_circle(at-Vector2(0,27),7,Color("72665a"))
+	draw_circle(at-Vector2(0,27),4,Color("827668"))
+
+func draw_water_station(at:Vector2)->void:
+	for k in range(10,0,-1): draw_circle(at,16*k,Color(1,0.73,0.28,0.065))
+	for side in [-1,1]:
+		for j in range(5):
+			var pt:Vector2=at+Vector2(side*(128+j*7),j*28-98)
+			draw_texture_rect(HD_ROCK,Rect2(pt,Vector2(52,48)),false,Color("949bca"))
+	draw_texture_rect(preload("res://assets/moon/stone.png"),Rect2(at-Vector2(90,145),Vector2(180,180)),false)
+	draw_string(ThemeDB.fallback_font,at+Vector2(-82,54),"PONTE SUBMERSA" if game.puzzle_round==0 else "CÓDIGO DAS ÁGUAS",HORIZONTAL_ALIGNMENT_CENTER,180,14,Color("ffe4a6"))
+
+func append_learning(sprites:Array[Dictionary],p:Vector2,id:String,title:bool=true)->void:
+	sprites.append({"kind":"learning","pos":p,"id":id,"title":title})
+	sprites.append_array(FIELD_ART.objects(game,p,id))
 
 func third_marker(p: Vector2) -> void:
 	draw_circle(p,42,Color(0.75,0.55,0.26,0.16))
@@ -799,14 +823,7 @@ func learning_marker(p: Vector2, id: String) -> void:
 func draw_tutorial() -> void:
 	var step: int=game.tutorial_step
 	if step>=Tutorial.DONE: return
-	if step==7:
-		for i in range(2):
-			var at: Vector2=Tutorial.RUNES[i]
-			draw_circle(at,25,Color(0.8,0.65,0.3,0.18))
-			draw_rect(Rect2(at-Vector2(14,23),Vector2(28,43)),Color("615d61"))
-			draw_string(ThemeDB.fallback_font,at+Vector2(-20,7),"Chama" if i==0 else "Estrela",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("ffe1a0") if i<game.tutorial_runes else Color("e1ded6"))
-			if i==game.tutorial_runes: tutorial_beacon(at)
-		return
+	if step==7: return
 	var p: Vector2=guardian_position() if step==8 else Tutorial.TARGETS[step]
 	if step==3: return # mochila pode ser aberta em qualquer ponto
 	tutorial_beacon(p)
@@ -823,6 +840,13 @@ func draw_tutorial() -> void:
 			draw_circle(p-Vector2(0,13),22,Color("ad784d"))
 			draw_arc(p-Vector2(0,13),13,0,TAU,24,Color("f1d29a"),3)
 			draw_circle(p-Vector2(0,13),5,Color("73434d"))
+
+func draw_tutorial_rune(i:int)->void:
+	var at: Vector2=Tutorial.RUNES[i]
+	draw_circle(at,25,Color(0.8,0.65,0.3,0.18))
+	draw_rect(Rect2(at-Vector2(14,23),Vector2(28,43)),Color("615d61"))
+	draw_string(ThemeDB.fallback_font,at+Vector2(-20,7),"Chama" if i==0 else "Estrela",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("ffe1a0") if i<game.tutorial_runes else Color("e1ded6"))
+	if i==game.tutorial_runes: tutorial_beacon(at)
 
 func tutorial_beacon(p: Vector2) -> void:
 	var pulse: float=0.0 if game.reduced else sin(game.elapsed*4.0)*3.0
