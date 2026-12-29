@@ -31,7 +31,7 @@ func atlas(g)->Texture2D:
 		# Retain the original outfit and its walking frames.
 		output.fill_rect(Rect2i(x,0,128,y+2),Color.TRANSPARENT)
 		var head:=colored_head(g,n/2)
-		output.blend_rect(head,Rect2i(0,0,52,45),Vector2i(x+center-26,y-45))
+		output.blend_rect(head,Rect2i(0,0,52,45),Vector2i(x+center-26,y-39))
 	cached=ImageTexture.create_from_image(output)
 	signature=key
 	return cached
@@ -82,6 +82,24 @@ func combat_atlas(g,kind:String,base:Texture2D)->Texture2D:
 		elif kind=="rear":
 			centers=[60,70,84]
 			bottoms=[53,52,98]
+	# Nas poses inclinadas a cabeça acompanha o corpo. Preservar toda a
+	# silhueta, inclusive mãos diante do rosto, e mudar apenas a paleta.
+	if kind in ["state","rear"]:
+		var hair:=Color(g.HAIRS[g.hair_color])
+		for n in range(centers.size()):
+			var cx:int=n*128+centers[n]
+			var cy:int=bottoms[n]-23
+			for y in range(maxi(0,cy-30),mini(128,cy+25)):
+				for x in range(maxi(n*128,cx-32),mini(n*128+128,cx+32)):
+					if Vector2(x-cx,y-cy).length_squared()>900: continue
+					var pixel:=output.get_pixel(x,y)
+					if pixel.a<0.1 or pixel.r<0.12 or pixel.r>0.53 or pixel.b>pixel.r or pixel.g>pixel.r*0.87: continue
+					var tinted:=pixel.lerp(hair*(pixel.get_luminance()*2.6),0.7)
+					tinted.a=pixel.a
+					output.set_pixel(x,y,tinted)
+		var pose:=ImageTexture.create_from_image(output)
+		action_cache[key]=pose
+		return pose
 	for n in range(centers.size()):
 		var head:=colored_head(g,directions[n])
 		var center:int=centers[n]
@@ -91,7 +109,7 @@ func combat_atlas(g,kind:String,base:Texture2D)->Texture2D:
 		var top:=maxi(0,bottom-60)
 		var right:=mini(128,center+32)
 		output.fill_rect(Rect2i(n*128+left,top,right-left,bottom-top+1),Color.TRANSPARENT)
-		output.blend_rect(head,Rect2i(0,0,52,45),Vector2i(n*128+center-26,bottom-45))
+		output.blend_rect(head,Rect2i(0,0,52,45),Vector2i(n*128+center-26,mini(83,bottom-40)))
 	var result:=ImageTexture.create_from_image(output)
 	action_cache[key]=result
 	return result
