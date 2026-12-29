@@ -13,6 +13,18 @@ func _initialize():
 	check(Facing.cardinal(Vector2(99,100),Vector2.RIGHT)==Vector2.RIGHT)
 	check(Facing.cardinal(Vector2(65,100),Vector2.RIGHT)==Vector2.DOWN)
 	check(Facing.cardinal(Vector2.ZERO,Vector2.UP)==Vector2.UP)
+	var hinge:=Vector2(100,50)
+	var anim:=Gate.new()
+	check(anim.progress("loaded",true,4,false)==1)
+	check(anim.progress("main",false,4,false)==0)
+	check(anim.progress("main",true,5,false)==0)
+	check(is_equal_approx(anim.progress("main",true,5.31,false),0.5))
+	check(anim.progress("main",true,6,false)==1)
+	for i in range(11):
+		var end:=Gate.tip(hinge,130,i/10.0)
+		check(is_equal_approx(end.distance_to(hinge),130))
+		check(end.x<=hinge.x and end.y<=180)
+	check(Gate.tip(hinge,130,1).is_equal_approx(Vector2(-30,50)))
 	var art:=Facing.new()
 	var e:={"slot":0,"pos":Vector2.ZERO,"target":Vector2(0,-50),"face":Vector2.RIGHT,"windup":1.0,"boss":false,"attack_kind":"charge"}
 	for kind in ["charge","ranged"]:

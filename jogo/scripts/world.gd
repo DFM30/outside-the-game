@@ -4,6 +4,7 @@ const Trail=preload("res://scripts/trail.gd")
 var game
 const VisualV3=preload("res://scripts/visual_v3.gd")
 var art=VisualV3.new()
+var hinges=GateArt.new()
 const Predators = preload("res://scripts/predators.gd")
 const Dragon = preload("res://scripts/dragon.gd")
 const Puzzles = preload("res://scripts/puzzles.gd")
@@ -115,6 +116,7 @@ func on_ground(p: Vector2) -> bool:
 
 func configure(is_prologue: bool) -> void:
 	art.facing.directions.clear()
+	hinges.starts.clear()
 	prologue=is_prologue
 	TRAIL_RADIUS=68.0 if game.transition or is_prologue else 128.0
 	if maps.is_empty():
@@ -349,7 +351,7 @@ func draw_depth_layer(stage:int,visible_area:Rect2)->void:
 				sprites.append({"kind":"pillar","pos":at})
 		draw_arc(g,85,0,TAU,48,Color("a28a72"),3)
 	if not game.transition:
-		sprites.append_array(GateArt.parts(gate_position(),52.0 if prologue else 65.0,stage<=1,game.gate_open))
+		sprites.append_array(GateArt.parts(gate_position(),52.0 if prologue else 65.0,stage<=1,game.gate_open,hinges.progress("main",game.gate_open,game.elapsed,game.reduced)))
 		if stage>0 and game.graphics_quality>0:
 			for marker in layout.markers:
 				if visible_area.intersects(marker.bounds): sprites.append(marker)
@@ -379,7 +381,7 @@ func draw_depth_layer(stage:int,visible_area:Rect2)->void:
 		if stage>=3 and game.puzzle_round<3: append_learning(sprites,game.learning_position(),str(LearningData.PHASES[stage][game.puzzle_round]))
 		# As lembranças são objetos do mundo: não desaparecem ao trocar de desafio.
 		if stage==4 and game.puzzle_round!=1: append_learning(sprites,v(region.learning_sites[1]),"E15",false)
-		if stage==5 and game.puzzle_round>=1: sprites.append_array(GateArt.parts(v(region.learning_sites[1])+Vector2(155,25),65.0,false,game.puzzle_round>=2))
+		if stage==5 and game.puzzle_round>=1: sprites.append_array(GateArt.parts(v(region.learning_sites[1])+Vector2(155,25),65.0,false,game.puzzle_round>=2,hinges.progress("pressure",game.puzzle_round>=2,game.elapsed,game.reduced)))
 		if stage==1 and game.farol_glow:
 			for r in [65,45,25]: draw_circle(third_position(),r,Color(0.95,0.76,0.3,0.12))
 			draw_circle(third_position(),9,Color("fff0b3"))
@@ -627,8 +629,8 @@ func draw_bridge(water: Rect2, locked_bridge: bool) -> void:
 	var bridge_art:Texture2D=art.texture("structure_bridge")
 	if bridge_art!=null:
 		draw_texture_rect(bridge_art,Rect2(x0,y-72,length,144),false)
-	if locked_bridge and not game.gate_open and absf(water.position.x-gate_position().x)>60:
-		illustrated("gate_wood_leaf",Vector2(water.position.x,y+45),90)
+	if locked_bridge and absf(water.position.x-gate_position().x)>60:
+		GateArt.swing(self,Vector2(water.position.x,y-45),90,true,hinges.progress("main",game.gate_open,game.elapsed,game.reduced))
 
 func draw_fence(p:Vector2)->void:
 	illustrated("rc3_fence",p+Vector2(18,19),22.8)
