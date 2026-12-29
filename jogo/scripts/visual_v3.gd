@@ -59,7 +59,7 @@ func wolf(c:Node2D,g,e:Dictionary,face:Vector2):
 	c.draw_set_transform(Vector2.ZERO)
 
 ## Generalist sheets: base movement and two combat poses in each direction.
-func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:bool,npc:bool):
+func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:bool,npc:bool,assist:bool=false):
 	var dir:Vector2=g.attack_direction if not npc and g.attack_cd>0 else direction
 	var column:=4 if absf(dir.x)>absf(dir.y) else (0 if dir.y>=0 else 2)
 	var tex:Texture2D=texture("hero_"+identity) if npc else g.avatar.atlas(g)
@@ -92,6 +92,10 @@ func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:boo
 			tilt=sin(clampf(g.combat.pose_time/0.4,0,1)*PI)*(0.09 if step==1 else (-0.16 if step==2 else 0.24))
 			if dir.x<0: tilt=-tilt
 			lift=3.0 if step==3 and g.attack_pending<=0 else 0.0
+	elif assist and attack_atlas!=null:
+		tex=attack_atlas
+		frame+=int(g.ally_cd<2.46)
+		if not g.reduced: lift=2
 	elif moving_now:
 		if int(g.elapsed*9)%2!=0: frame+=1
 		if not g.reduced: lift=absf(sin(g.elapsed*14))*1.7

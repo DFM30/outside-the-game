@@ -118,6 +118,7 @@ var dash_time := 0.0
 var invulnerable := 0.0
 var hint_timer := 0.0
 var ally_cd := 0.0
+var eli_direction:=Vector2.RIGHT
 var whisper_cd := 15.0
 var guardian_spoken := false
 var boss_announced := false
@@ -1109,12 +1110,28 @@ func damage_enemy(e: Dictionary, amount: int) -> void:
 			show_notice("A passagem para o guardião está aberta.",4)
 		else: finish_phase()
 
+func eli_support(e:Dictionary)->void:
+	if ally_cd>0 or state!="play" or paused or (stage==5 and final_mode>=2): return
+	if not e.boss and (not e.alert or puzzle_safe(player_pos) or puzzle_safe(e.pos)): return
+	var reach:=125.0 if e.kind=="dragon" else 91.0
+	if companion_pos.distance_to(e.pos)>reach or player_pos.distance_to(e.pos)>reach+44: return
+	if not world.clear_line(companion_pos,e.pos): return
+	# O último golpe e os gatilhos narrativos pertencem ao jogador.
+	var floor_hp:=55 if e.kind=="dragon" else (1 if e.boss else 0)
+	var damage:=mini(4,int(e.hp)-floor_hp)
+	if damage<=0: return
+	eli_direction=companion_pos.direction_to(e.pos)
+	ally_cd=2.6
+	damage_enemy(e,damage)
+
 func update_enemies(delta: float) -> void:
 	var near_enemy:=false
 	squad_cd=maxf(0.0,squad_cd-delta)
 	var coordinated:=stage in [2,4]
 	for e in enemies:
 		if e.hp<=0 or (e.boss and not boss_announced): continue
+		eli_support(e)
+		if e.hp<=0: continue
 		e.cooldown=maxf(0,float(e.cooldown)-delta)
 		e.flash=maxf(0,float(e.flash)-delta)
 		e.recover=maxf(0,float(e.recover)-delta)
@@ -1218,10 +1235,6 @@ func update_enemies(delta: float) -> void:
 				var other: Vector2=mate.pos
 				if p.distance_to(other)<37: step+=other.direction_to(p)*55*MINION_SPEED*delta
 			e.pos=steer_enemy(p,step,target_pos)
-		if ally_cd<=0 and companion_pos.distance_to(e.pos)<60 and d<95 and world.clear_line(companion_pos,e.pos):
-			ally_cd=2.0
-			damage_enemy(e,6)
-			if state!="play": return
 	if had_enemy_near and not near_enemy and moving: conditional_taunt("flee")
 	had_enemy_near=near_enemy
 
@@ -2184,9 +2197,6 @@ func update_dragon(e: Dictionary, delta: float) -> bool:
 			target_pos=center+(target_pos-center).limit_length(185.0)
 		var step:=p.direction_to(target_pos)*minf(76.0*delta,p.distance_to(target_pos))
 		e.pos=steer_enemy(p,step,target_pos)
-	if ally_cd<=0.0 and companion_pos.distance_to(e.pos)<125.0 and world.clear_line(companion_pos,e.pos):
-		ally_cd=2.0
-		damage_enemy(e,6)
 	return state=="play"
 
 func update_dragon_prayer(delta: float) -> void:
@@ -2269,9 +2279,6 @@ func update_predator(e: Dictionary, delta: float) -> bool:
 			var flank:=target_pos+p.direction_to(player_pos).orthogonal()*55.0
 			if flank.distance_to(center)<145.0 and world.walkable(flank): target_pos=flank
 		e.pos=steer_enemy(p,(target_pos-p).limit_length(speed*delta),target_pos)
-	if ally_cd<=0.0 and companion_pos.distance_to(e.pos)<90.0 and d<110.0 and world.clear_line(companion_pos,e.pos):
-		ally_cd=2.0
-		damage_enemy(e,6)
 	return state=="play"
 
 func summon_wolves(boss: Dictionary, source_stage: int) -> void:
