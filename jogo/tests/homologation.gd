@@ -44,10 +44,20 @@ func run():
 	var finish:Vector2=g.world.exit_position()
 	g.world.refresh_terrain()
 	check(g.world.terrain_key=="region_4" and not g.world.clear_line(start,finish),"Antes do Guardião")
+	for solved in [false,true]:
+		g.guardian_solved=solved
+		for side in [-1.0,1.0]:
+			var prev:=start
+			for x in range(0,251,10):
+				var pos:Vector2=start+g.world.GuardianPaths.branch(x,side)
+				check(g.world.clear_line(prev,pos) and pos.distance_to(finish)>65,"Ramal lateral")
+				prev=pos
+			check(not g.world.clear_line(prev,finish),"Sem atalho lateral")
+		check(g.world.walkable(start+Vector2(140,0))==solved,"Centro condicionado ao Guardião")
 	g.guardian_solved=true
 	g.world.refresh_terrain()
 	check(g.world.terrain_key=="region_4_revealed","Terreno após o Guardião")
-	for dy in [-60,0,60]:
+	for dy in [-30,0,30]:
 		var offset:=Vector2(0,dy)
 		check(g.world.clear_line(start+offset,finish+offset),"Trilha contínua")
 	for dy in [-104,104]:

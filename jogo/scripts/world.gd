@@ -28,6 +28,7 @@ var nav_signature := ""
 var nav_cache: Dictionary = {}
 var terrain_texture: Texture2D
 var terrain_key := ""
+const GuardianPaths=preload("res://scripts/guardian_paths.gd")
 const GROUND_BIN := 256.0
 var ground_segments: Dictionary = {}
 var ground_clearings: Dictionary = {}
@@ -104,12 +105,11 @@ func index_ground() -> void:
 func near_branch(p: Vector2, radius: float) -> bool:
 	for segment in ground_segments.get(Vector2i((p/GROUND_BIN).floor()),[]):
 		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,segment[0],segment[1]))<=radius: return true
-	if not game.transition and game.stage==4 and game.guardian_solved:
-		var h: Array=region.hidden
-		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,v(h[0]),v(h[1])))<=radius: return true
 	return false
 
 func on_ground(p: Vector2) -> bool:
+	if not game.transition and game.stage==4 and p.x>=guardian_position().x:
+		return GuardianPaths.margin(p-guardian_position(),game.guardian_solved)>=0
 	for c in ground_clearings.get(Vector2i((p/GROUND_BIN).floor()),[]):
 		if p.distance_squared_to(c.pos)<=c.radius*c.radius: return true
 	return near_branch(p,TRAIL_RADIUS)
@@ -147,11 +147,19 @@ func configure(is_prologue: bool) -> void:
 				exploration_extras.append(extra)
 				clearings.append({"pos":extra.pos,"radius":extra.radius})
 				index_ground()
-	for p in region.trees: trees.append(v(p))
+	for p in region.trees:
+		var tree_pos:=v(p)
+		if not game.transition and game.stage==4 and tree_pos.x>=guardian_position().x:
+			var relative:=tree_pos-guardian_position()
+			if GuardianPaths.margin(relative,true)>-40 or GuardianPaths.margin(relative-Vector2(0,84),true)>-40: continue
+		trees.append(tree_pos)
 	if not exploration_pocket.is_empty():
 		var item_pos:Vector2=exploration_pocket.item
 		trees.append(item_pos+Vector2(13,29))
-	for r in region.rocks: rocks.append(rect(r))
+	for r in region.rocks:
+		var area:=rect(r)
+		if not game.transition and game.stage==4 and area.get_center().x>=guardian_position().x and GuardianPaths.margin(area.get_center()-guardian_position(),true)>-42: continue
+		rocks.append(area)
 	rng.seed=740+int(game.stage)*311
 	for i in range(mini(5500,int(size.x*size.y/1000.0))):
 		flecks.append(Vector2(rng.randf_range(12,size.x-12),rng.randf_range(12,size.y-12)))
@@ -177,7 +185,6 @@ func walkable(p: Vector2) -> bool:
 	for water_index in range(region.get("waters",[]).size()):
 		if rect(region.waters[water_index]).has_point(p):
 			if absf(p.y-float(region.bridge_y))>42 or (water_index==1 and not game.gate_open): return false
-	if not game.transition and game.stage==4 and not game.guardian_solved and p.x>guardian_position().x+80: return false
 	if region.has("house") and rect(region.house).grow(8).has_point(p): return false
 	if not game.transition and game.stage==5 and game.puzzle_round==1 and not game.gate_open:
 		if p.x>game.learning_position().x+155.0: return false
@@ -266,13 +273,7 @@ func draw_ground_layer(stage:int,visible_area:Rect2)->void:
 	draw_set_transform(Vector2.ZERO)
 	# Uma superfície contínua: nenhuma linha ou borda interna entre trilhas e clareiras.
 	refresh_terrain()
-	if terrain_texture != null and stage==4 and not game.transition and not game.guardian_solved:
-		# A clareira de saída só aparece quando o terreno muda.
-		var width:=guardian_position().x+128.0
-		var src:=terrain_texture.get_size()
-		src.x*=width/size.x
-		draw_texture_rect_region(terrain_texture,Rect2(0,0,width,size.y),Rect2(Vector2.ZERO,src),trail.lerp(Color("717d9d"),0.44))
-	elif terrain_texture != null:
+	if terrain_texture != null:
 		draw_texture_rect(terrain_texture,Rect2(Vector2.ZERO,size),false,trail.lerp(Color("717d9d"),0.44) if stage>0 else trail)
 	for patch in [exploration_pocket]+exploration_extras:
 		if patch.is_empty() or not visible_area.grow(100).has_point(patch.pos): continue
@@ -393,7 +394,8 @@ func draw_depth_layer(stage:int,visible_area:Rect2)->void:
 			draw_circle(third_position(),9,Color("fff0b3"))
 		if stage==4 and not game.guardian_solved:
 			sprites.append({"kind":"guardian","pos":guardian_position()+Vector2(-14,36)})
-			for i in range(5): sprites.append({"kind":"tree","pos":guardian_position()+Vector2(105+i*34,0)})
+			for offset in [Vector2(110,36),Vector2(167,16),Vector2(226,45),Vector2(285,22)]:
+				sprites.append({"kind":"tree","pos":guardian_position()+offset})
 		for e in game.enemies:
 			if (e.hp>0 or (game.elapsed-float(e.get("defeat_at",-999.0))<0.85)) and (not e.boss or game.boss_announced) and visible_area.grow(180 if e.kind=="dragon" else 0).has_point(e.pos): sprites.append({"kind":"enemy","pos":e.pos,"data":e})
 		for ally in game.rescue:

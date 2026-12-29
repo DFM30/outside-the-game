@@ -35,7 +35,12 @@ static func restore(g,c:ConfigFile) -> void:
 				if actor.has(key): actor[key].x-=minf(limit,actor[key].x)*0.15
 	g.world.refresh_terrain()
 	g.world.nav_signature=""
-	if not g.world.walkable(g.player_pos): g.player_pos=g.world.start_position()
+	if not g.world.walkable(g.player_pos):
+		if g.stage==4 and not g.transition and g.gate_open and g.player_pos.x>=g.world.guardian_position().x:
+			g.player_pos=g.world.guardian_position()
+			g.companion_pos=g.player_pos-Vector2(42,0)
+			g.party.reset(g)
+		else: g.player_pos=g.world.start_position()
 	g.camera.position=g.player_pos
 	g.camera.reset_smoothing()
 	g.invulnerable=1.5
