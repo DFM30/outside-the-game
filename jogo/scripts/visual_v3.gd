@@ -68,6 +68,7 @@ func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:boo
 	var lift:=0.0
 	var hurt_state:int=-1
 	var attack_atlas:=texture("action_"+identity)
+	if not npc: attack_atlas=g.avatar.combat_atlas(g,"action",attack_atlas)
 	if not npc:
 		if g.hp<=0: hurt_state=2
 		elif g.combat.hurt>0: hurt_state=1
@@ -75,7 +76,7 @@ func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:boo
 	if hurt_state>=0:
 		var state_atlas:=texture("rear_"+identity if column==2 else "state_"+identity)
 		if state_atlas!=null:
-			tex=state_atlas
+			tex=g.avatar.combat_atlas(g,"rear" if column==2 else "state",state_atlas)
 			frame=hurt_state+(3 if column==4 else 0)
 		elif column==2:
 			# Keep a rear silhouette rather than showing a face while moving north.
