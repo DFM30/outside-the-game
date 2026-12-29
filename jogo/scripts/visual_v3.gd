@@ -81,7 +81,7 @@ func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:boo
 		elif column==2:
 			# Keep a rear silhouette rather than showing a face while moving north.
 			frame=column+1
-			# A valid rear action sheet is not yet available. Animate the existing rear silhouette.
+			# Fallback for non-playable identities without a rear state atlas.
 			tilt=0.9 if hurt_state==2 else (-0.15 if hurt_state==1 else 0.17)
 	elif not npc and g.attack_cd>0 and attack_atlas!=null:
 		tex=attack_atlas

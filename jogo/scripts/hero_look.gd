@@ -73,7 +73,7 @@ func combat_atlas(g,kind:String,base:Texture2D)->Texture2D:
 		directions=[0,0,0,2,2,2]
 	elif kind=="rear":
 		centers=[64,64,64]
-		bottoms=[60,45,106]
+		bottoms=[48,48,78]
 		directions=[1,1,1]
 	for n in range(centers.size()):
 		var head:=colored_head(g,directions[n])

@@ -262,3 +262,18 @@ Inventário físico antes da deduplicação. Cada linha registra caminho, dimens
 ## Aliases após C12
 
 - beta21: eagle_0 → eagle_emblem; eagle_3 → eagle_1; page/scroll → verse (resolução via catálogo; preloads de predadores atualizados). Os quatro arquivos redundantes foram removidos.
+
+## Atlas de combate traseiro e adaptação Sheeps (C14)
+
+| Arquivo | Dimensões | SHA-256 (12 caracteres) |
+|---|---:|---|
+| assets/v3/action_sheeps.png | 768×128 | 4324d79ad2a8 |
+| assets/v3/rear_bears.png | 384×128 | 768921fd3333 |
+| assets/v3/rear_bears_f.png | 384×128 | 0084dc12af21 |
+| assets/v3/rear_eagles.png | 384×128 | 07e8187d21ff |
+| assets/v3/rear_eagles_f.png | 384×128 | 928e16675ba9 |
+| assets/v3/rear_sheeps.png | 384×128 | 739c3c2c8c55 |
+| assets/v3/rear_sheeps_f.png | 384×128 | 1d768346a3fd |
+| assets/v3/rear_tigers.png | 384×128 | e4a53a349646 |
+| assets/v3/rear_tigers_f.png | 384×128 | 232a972bd598 |
+| assets/v3/state_sheeps.png | 768×128 | 65ff036c3c5e |
