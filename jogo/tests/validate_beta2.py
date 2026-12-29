@@ -17,7 +17,7 @@ assert 'Data.correct(selection,game.learning_words)' in ui
 assert 'learning_words=cfg.get_value' in main and 'cfg.set_value("journey","learning_words",learning_words)' in main
 assert 'final_cell_pending and saved_stage==5' in main
 assert 'game.stage>=3' in world
-assert 'learning_marker(game.learning_position()' in world
+assert 'append_learning(sprites,game.learning_position()' in world
 for p in (root/'assets/beta2').glob('*.png'):
     with p.open('rb') as f:
         header=f.read(24)

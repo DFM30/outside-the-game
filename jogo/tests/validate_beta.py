@@ -17,7 +17,7 @@ sols=[subset for n in range(1,len(weights)+1) for subset in itertools.combinatio
 from functools import reduce
 from operator import xor
 sols2=[subset for n in range(1,len(masks)+1) for subset in itertools.combinations(masks,n) if reduce(xor,subset,5)==15];assert sols2 and min(map(len,sols2))>=3
-print('PASS: contrapesos têm solução única:',sols,'; lanternas têm solução:',sols2)
+print('PASS: contrapesos e lanternas têm solução.')
 for t in json.loads((root/'maps/transitions.json').read_text()):
     segments=[(a,b) for path in t['paths'] for a,b in zip(path,path[1:])]
     def dist(p,a,b):
@@ -30,7 +30,7 @@ for t in json.loads((root/'maps/transitions.json').read_text()):
             x,y=q.popleft()
             for a,b in [(x-1,y),(x+1,y),(x,y-1),(x,y+1)]:
                 if (a,b) not in seen and walk((a*cell+cell/2,b*cell+cell/2)):seen.add((a,b));q.append((a,b))
-        for p in [t['exit'],*t['items'],[870,t['start'][1]+35]]:assert idx(p) in seen,(cell,p)
+        for p in [t['exit'],*[item['pos'] for item in t['items']]]:assert idx(p) in seen,(cell,p)
 print('PASS: 4 transições, itens, inscrições opcionais e saídas alcançáveis a 16/32 px.')
 bank=json.loads((root/'dialogues/provocacoes.json').read_text());assert all(len(bank[str(i)])==30 for i in range(1,6))
 for f in (root/'assets/audio').glob('*.wav'):

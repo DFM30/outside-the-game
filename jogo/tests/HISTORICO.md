@@ -1,0 +1,6 @@
+# Validação histórica e atual
+
+- `validate_beta.py`: atualizado para o esquema de itens em dicionários. O ponto avulso x=870, y=início+35 não está definido como item ou estação nas transições atuais e não é mais exigido. Todos os itens e saídas reais continuam obrigatórios.
+- `validate_beta210.py`: preservado como teste da geometria BETA 2.1.0; falha no RC2 nas coordenadas fixas da ilha e em posições antigas de páginas. Seu modelo também usa largura 68 para mapas que usam 128. A verificação vigente é `validate_exploration214.py` e `runtime_maps.gd`, com posições atuais e a navegação efetiva do motor.
+- `validate_maps.py`: preservado como teste histórico de trilhas discretas. Falha no prólogo em dois segmentos não consecutivos do mesmo corredor suavizado (separação aproximadamente 85, exigência 136). Sobreposição do pavimento contíguo é intencional; a validação atual exige continuidade, acessibilidade e bloqueio/desbloqueio sem exigir isolamento entre pedaços do mesmo caminho.
+- Não se ignora falha de um teste vigente. `tools/check.sh` inclui as verificações vigentes, inclusive auditoria geométrica de arte e navegação real. Resultados dos validadores históricos não equivalem a um teste completo de jogabilidade.
