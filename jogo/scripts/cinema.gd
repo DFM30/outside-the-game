@@ -153,23 +153,19 @@ func crossing(i:int)->float:
 
 func passage()->void:
 	var pan:=1.0 if game.reduced else smoothstep(0,3.8,clock)
-	var gate:=Vector2(702-330*pan,247)
+	var origin:=Vector2(702-330*pan,247)
 	var bg:=Catalog.get_texture("v3","cinema_intro")
 	draw_texture_rect(bg,Rect2(-140*pan,-6,1104,368),false)
 	# A mata se move mais rápido no primeiro plano.
 	for i in range(9):
 		var at:=Vector2(766+i*74-364*pan,205+sin(i*2.4)*25)
 		draw_texture_rect(Catalog.get_texture("v3","prop_pine_general"),Gate.bounds(Catalog.get_texture("v3","prop_pine_general"),at,150+i%3*30),false,Color("5d6196"))
-	var north:=gate-Vector2(0,67)
-	Gate.swing(self,north,134,true,smoothstep(0,0.68,clock))
-	draw_texture_rect(Catalog.get_texture("v3","gate_wood_back"),Gate.bounds(Catalog.get_texture("v3","gate_wood_back"),north,121),false)
 	for i in range(2):
 		var t:=crossing(i)
-		var p:=gate+Vector2(-212-i*69+t*470,5+i*29-36*t)
+		var p:=origin+Vector2(-212-i*69+t*470,5+i*29-36*t)
 		var key:String=["sheeps","bears","eagles","tigers"][game.team]+("_f" if not game.female else "")
 		var tex:Texture2D=game.avatar.atlas(game) if i==0 else Catalog.get_texture("v3","hero_"+key)
 		actor(tex,p,87-16*t,Vector2.RIGHT,t*471,t>0 and t<1,i,false)
-	draw_texture_rect(Catalog.get_texture("v3","gate_wood_front"),Gate.bounds(Catalog.get_texture("v3","gate_wood_front"),gate+Vector2(0,72),103),false)
 	for i in range(5):
 		var at:=Vector2(1040+i*106-481*pan,430+sin(i)*23)
 		var pine:=Catalog.get_texture("v3","prop_pine_general")
