@@ -144,16 +144,45 @@ func prologue()->void:
 	draw_string_outline(ThemeDB.fallback_font,Vector2(32,82),"A NOITE DO ENIGMA",HORIZONTAL_ALIGNMENT_LEFT,-1,30,5,Color("131628"))
 	draw_string(ThemeDB.fallback_font,Vector2(32,82),"A NOITE DO ENIGMA",HORIZONTAL_ALIGNMENT_LEFT,-1,30,Color("e8d8bf"))
 
+func crossing(i:int)->float:
+	return smoothstep(0,3.1,clock-0.5-i*0.52)
+
+func passage()->void:
+	var pan:=1.0 if game.reduced else smoothstep(0,3.8,clock)
+	var gate:=Vector2(702-330*pan,247)
+	var bg:=Catalog.get_texture("v3","cinema_intro")
+	draw_texture_rect(bg,Rect2(-140*pan,-6,1104,368),false)
+	# A mata se move mais rápido no primeiro plano.
+	for i in range(9):
+		var at:=Vector2(766+i*74-364*pan,205+sin(i*2.4)*25)
+		draw_texture_rect(Catalog.get_texture("v3","prop_pine_general"),Gate.bounds(Catalog.get_texture("v3","prop_pine_general"),at,150+i%3*30),false,Color("5d6196"))
+	var north:=gate-Vector2(0,67)
+	Gate.swing(self,north,134,true,smoothstep(0,0.68,clock))
+	draw_texture_rect(Catalog.get_texture("v3","gate_wood_back"),Gate.bounds(Catalog.get_texture("v3","gate_wood_back"),north,121),false)
+	for i in range(2):
+		var t:=crossing(i)
+		var p:=gate+Vector2(-212-i*69+t*470,5+i*29-36*t)
+		var key:String=["sheeps","bears","eagles","tigers"][game.team]+("_f" if not game.female else "")
+		var tex:Texture2D=game.avatar.atlas(game) if i==0 else Catalog.get_texture("v3","hero_"+key)
+		actor(tex,p,87-16*t,Vector2.RIGHT,t*471,t>0 and t<1,i,false)
+	draw_texture_rect(Catalog.get_texture("v3","gate_wood_front"),Gate.bounds(Catalog.get_texture("v3","gate_wood_front"),gate+Vector2(0,72),103),false)
+	for i in range(5):
+		var at:=Vector2(1040+i*106-481*pan,430+sin(i)*23)
+		var pine:=Catalog.get_texture("v3","prop_pine_general")
+		draw_texture_rect(pine,Gate.bounds(pine,at,140),false,Color("434475"))
+
 func _draw()->void:
 	if game==null: return
 	var ending:=mode=="ending"
-	draw_texture(Catalog.get_texture("v3","cinema_"+mode),Vector2(0,15))
-	if ending: camp()
-	else: prologue()
+	if mode=="passage": passage()
+	else:
+		draw_texture(Catalog.get_texture("v3","cinema_"+mode),Vector2(0,15))
+		if ending: camp()
+		else: prologue()
 	if not game.reduced:
 		for i in range(33):
 			var point:=Vector2(fposmod(i*151+clock*9,960),315-fposmod(i*73+clock*6,195))
 			draw_circle(point,1.2,Color(1,0.88,0.49,0.32+0.3*sin(i+clock*2)))
 	draw_rect(Rect2(0,0,960,30),Color("0d1015"))
 	draw_rect(Rect2(0,335,960,205),Color("0d1015"))
-	draw_string(ThemeDB.fallback_font,Vector2(32,21),"OUTSIDE / "+("O AMANHECER" if ending else "PRÓLOGO"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("d5c7bf"))
+	draw_string(ThemeDB.fallback_font,Vector2(32,21),"OUTSIDE / "+("O AMANHECER" if ending else ("A TRAVESSIA" if mode=="passage" else "PRÓLOGO")),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("d5c7bf"))
