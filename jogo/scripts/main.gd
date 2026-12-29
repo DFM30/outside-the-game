@@ -1358,7 +1358,7 @@ func interact() -> void:
 	if stage == 4 and player_pos.distance_to(world.guardian_position())<112 and gate_open and predator_defeated and not guardian_solved:
 		if not guardian_spoken:
 			guardian_spoken = true
-			start_dialogue([["Guardião da Passagem","Desde o portão, procuras uma saída. Atravessaste a floresta, seguiste as águas, encontraste a ilha."],["Guardião da Passagem","Conhecer o caminho não significa caminhar por ele. Agora, uma pergunta: qual é o caminho?"]],show_guardian)
+			start_dialogue([["Guardião da Passagem","Desde o portão, procuras uma saída. Atravessaste a floresta, seguiste as águas, encontraste a ilha."],["Guardião da Passagem","Há uma passagem secreta entre as árvores. Conhecer o caminho não significa caminhar por ele. Qual é o caminho?"]],show_guardian)
 		else: show_guardian()
 		return
 	if stage==5 and final_mode==2:
@@ -1616,7 +1616,7 @@ func update_hud() -> void:
 	elif stage==4 and puzzle_round>=3 and not predator_defeated:
 		goal="3/3 / "+("Enfrente "+Narrative.BOSSES[stage]+"." if boss_announced else "Siga até a clareira a leste.")
 	elif stage==4 and gate_open:
-		goal="3/3 / Encontre o Guardião da Passagem."
+		goal="3/3 / Há uma passagem secreta. Procure o Guardião."
 		if player_pos.distance_to(world.guardian_position())<112: prompt_label.text="["+action+"] Responder ao Guardião"
 	elif boss_announced: goal="Enfrente "+Narrative.BOSSES[stage]+"."
 	elif gate_open: goal="3/3 / Siga a leste"+(" e atravesse a ponte." if stage==3 else ".")
