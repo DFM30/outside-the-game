@@ -75,3 +75,48 @@ static func recover_json(c:ConfigFile,path:String)->bool:
 	var doc=JSON.parse_string(FileAccess.get_file_as_string(path+".json"))
 	if not doc is Dictionary or doc.get("schema")!=1 or not doc.get("config") is String: return false
 	return c.parse(doc.config)==OK and c.has_section_key("journey","stage")
+
+static func write(g)->void:
+	if g.organizer_mode or g.restoring_checkpoint: return
+	var cfg := ConfigFile.new()
+	cfg.set_value("journey","name",g.player_name)
+	cfg.set_value("journey","journey_id",g.journey_id)
+	cfg.set_value("journey","team",g.team)
+	cfg.set_value("journey","stage",g.stage)
+	cfg.set_value("journey","female",g.female)
+	cfg.set_value("journey","original_art",g.illustrated_avatar)
+	cfg.set_value("journey","skin",g.skin_index)
+	cfg.set_value("journey","hair_style",g.hair_style)
+	cfg.set_value("journey","hair_color",g.hair_color)
+	cfg.set_value("journey","intercession_used",g.intercession_used)
+	cfg.set_value("journey","battery",g.battery)
+	cfg.set_value("journey","inventory",g.inventory)
+	cfg.set_value("journey","bible_used",g.bible_used)
+	cfg.set_value("journey","discoveries",g.discoveries)
+	cfg.set_value("journey","pickups",g.pickups)
+	cfg.set_value("journey","completed",g.completed)
+	cfg.set_value("journey","learning_words",g.learning_words)
+	cfg.set_value("journey","final_cell_pending",g.final_cell_pending or g.final_cell_released)
+	cfg.set_value("journey","manjar_eaten",g.manjar_eaten)
+	cfg.set_value("journey","manjar_debt",g.manjar_debt)
+	cfg.set_value("journey","manjar_paid",g.manjar_paid)
+	cfg.set_value("journey","defeated",g.defeated_count)
+	cfg.set_value("journey","seconds",g.journey_seconds)
+	cfg.set_value("journey","transition_next",g.transition_next if g.transition else 0)
+	cfg.set_value("journey","transition_hp",g.hp if g.transition else g.MAX_HP)
+	cfg.set_value("journey","transition_pos",g.player_pos if g.transition else Vector2.ZERO)
+	cfg.set_value("journey","prayer_seed",g.prayer_seed)
+	cfg.set_value("journey","prayer_collected",g.prayer_collected)
+	if g.state in ["defeat","scripted_loss","intercession","bible_life"] or g.hp<=0: return
+	if g.predator_defeated and g.stage in [1,2,3] and not g.transition:
+		cfg.set_value("journey","transition_next",g.stage+1)
+		cfg.set_value("journey","transition_hp",g.hp)
+	else: store_fields(g,cfg)
+	var err := commit(cfg,g.save_path)
+	if err==OK and mirror_json(cfg,g.save_path)!=OK: push_warning("Falha ao gravar a cópia JSON da jornada.")
+	if g.boss_checkpoint_pending and err==OK:
+		var boss_err:int=commit(cfg,g.save_path+".boss")
+		if boss_err!=OK: push_warning("Checkpoint da arena não foi gravado.")
+	if err != OK:
+		g.show_notice("Falha ao salvar. Verifique o espaço disponível.",5)
+		push_warning("Não foi possível gravar o checkpoint: %s" % err)

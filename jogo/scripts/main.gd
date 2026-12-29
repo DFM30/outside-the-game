@@ -1,4 +1,8 @@
 extends Node2D
+const MemoryPuzzle=preload("res://scripts/memory_puzzle.gd")
+const Spawning=preload("res://scripts/spawning.gd")
+const Motion=preload("res://scripts/motion.gd")
+const UiParts=preload("res://scripts/ui_parts.gd")
 ## Outside: O Enigma — controlador da jornada v0.5.0.
 ## A lógica, dados de equipe, renderização, iluminação e toque são separados.
 const CombatV3=preload("res://scripts/combat_v3.gd")
@@ -326,78 +330,24 @@ func finish_startup_credits() -> void:
 	show_menu()
 
 func style(bg: Color, border: Color, radius: int = 6) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(radius)
-	s.shadow_color=Color(0.02,0.01,0.05,0.35)
-	s.shadow_size=3
-	s.shadow_offset=Vector2(0,2)
-	s.content_margin_left = 10
-	s.content_margin_right = 10
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
-	return s
+	return UiParts.style(self,bg,border,radius)
+
 
 func label(parent: Node, text: String, pos: Vector2, size: Vector2, font_size: int = 18, color: Color = Color("e0d9d9")) -> Label:
-	var l := Label.new()
-	l.position = pos
-	l.size = size
-	l.text = text
-	l.add_theme_font_size_override("font_size",font_size)
-	l.add_theme_color_override("font_color",Color.WHITE if strong_contrast else color)
-	if strong_contrast:
-		l.add_theme_constant_override("outline_size",4)
-		l.add_theme_color_override("font_outline_color",Color.BLACK)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
-	return l
+	return UiParts.label(self,parent,text,pos,size,font_size,color)
+
 
 func button(parent: Node, text: String, pos: Vector2, size: Vector2, callback: Callable) -> Button:
-	var b := Button.new()
-	b.position = pos
-	b.size = size
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size",17)
-	b.add_theme_stylebox_override("normal",style(Color("2d263a"),Color("8b7255"),8))
-	b.add_theme_stylebox_override("hover",style(Color("40384b"),Color("b7a3bf")))
-	b.add_theme_stylebox_override("pressed",style(Color("56465c"),Color("d4bfa4")))
-	b.add_theme_color_override("font_color",Color("e9e1e3"))
-	var icon_id:String=""
-	var low:=text.to_lower()
-	if low=="mapa" or low.begins_with("mapa "): icon_id="map"
-	elif low=="livro": icon_id="book"
-	elif low=="configurações": icon_id="settings"
-	elif low=="ii": icon_id="pause"
-	if not icon_id.is_empty():
-		b.icon=Catalog.get_texture("v3","ui_"+icon_id)
-		b.add_theme_constant_override("icon_max_width",22)
-	b.pressed.connect(callback)
-	parent.add_child(b)
-	return b
+	return UiParts.button(self,parent,text,pos,size,callback)
+
 
 func panel(parent: Node, pos: Vector2, size: Vector2, bg: Color = Color(0.045,0.05,0.08,0.93)) -> Panel:
-	var p := Panel.new()
-	p.position = pos
-	p.size = size
-	p.add_theme_stylebox_override("panel",style(bg,Color("78634c"),8))
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(p)
-	return p
+	return UiParts.panel(self,parent,pos,size,bg)
+
 
 func overlay() -> Control:
-	var root := Control.new()
-	ui.add_child(root)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_STOP
-	var shade := ColorRect.new()
-	shade.color = Color(0.018,0.022,0.039,0.82)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return root
+	return UiParts.overlay(self)
+
 
 func show_creation() -> void:
 	if is_instance_valid(bubble_panel): bubble_panel.hide()
@@ -1072,11 +1022,8 @@ func enter_phase(n: int) -> void:
 
 
 func move_actor(p: Vector2, motion: Vector2) -> Vector2:
-	var x := p + Vector2(motion.x,0)
-	if world.walkable(x): p.x = x.x
-	var y := p + Vector2(0,motion.y)
-	if world.walkable(y): p.y = y.y
-	return p
+	return Motion.move_actor(self,p,motion)
+
 
 func handle_action(action: String) -> void:
 	if state != "play" or paused:
@@ -1852,49 +1799,7 @@ func show_ending() -> void:
 	button(modal,"Voltar ao menu",Vector2(315,420),Vector2(330,44),show_menu)
 
 func write_checkpoint() -> void:
-	if organizer_mode or restoring_checkpoint: return
-	var cfg := ConfigFile.new()
-	cfg.set_value("journey","name",player_name)
-	cfg.set_value("journey","journey_id",journey_id)
-	cfg.set_value("journey","team",team)
-	cfg.set_value("journey","stage",stage)
-	cfg.set_value("journey","female",female)
-	cfg.set_value("journey","original_art",illustrated_avatar)
-	cfg.set_value("journey","skin",skin_index)
-	cfg.set_value("journey","hair_style",hair_style)
-	cfg.set_value("journey","hair_color",hair_color)
-	cfg.set_value("journey","intercession_used",intercession_used)
-	cfg.set_value("journey","battery",battery)
-	cfg.set_value("journey","inventory",inventory)
-	cfg.set_value("journey","bible_used",bible_used)
-	cfg.set_value("journey","discoveries",discoveries)
-	cfg.set_value("journey","pickups",pickups)
-	cfg.set_value("journey","completed",completed)
-	cfg.set_value("journey","learning_words",learning_words)
-	cfg.set_value("journey","final_cell_pending",final_cell_pending or final_cell_released)
-	cfg.set_value("journey","manjar_eaten",manjar_eaten)
-	cfg.set_value("journey","manjar_debt",manjar_debt)
-	cfg.set_value("journey","manjar_paid",manjar_paid)
-	cfg.set_value("journey","defeated",defeated_count)
-	cfg.set_value("journey","seconds",journey_seconds)
-	cfg.set_value("journey","transition_next",transition_next if transition else 0)
-	cfg.set_value("journey","transition_hp",hp if transition else MAX_HP)
-	cfg.set_value("journey","transition_pos",player_pos if transition else Vector2.ZERO)
-	cfg.set_value("journey","prayer_seed",prayer_seed)
-	cfg.set_value("journey","prayer_collected",prayer_collected)
-	if state in ["defeat","scripted_loss","intercession","bible_life"] or hp<=0: return
-	if predator_defeated and stage in [1,2,3] and not transition:
-		cfg.set_value("journey","transition_next",stage+1)
-		cfg.set_value("journey","transition_hp",hp)
-	else: Checkpoints.store_fields(self,cfg)
-	var err := Checkpoints.commit(cfg,save_path)
-	if err==OK and Checkpoints.mirror_json(cfg,save_path)!=OK: push_warning("Falha ao gravar a cópia JSON da jornada.")
-	if boss_checkpoint_pending and err==OK:
-		var boss_err:int=Checkpoints.commit(cfg,save_path+".boss")
-		if boss_err!=OK: push_warning("Checkpoint da arena não foi gravado.")
-	if err != OK:
-		show_notice("Falha ao salvar. Verifique o espaço disponível.",5)
-		push_warning("Não foi possível gravar o checkpoint: %s" % err)
+	Checkpoints.write(self)
 
 func load_checkpoint(override_source:String="") -> void:
 	var cfg := ConfigFile.new()
@@ -2166,11 +2071,8 @@ func rescue_arrives() -> void:
 	start_dialogue(lines)
 
 func move_toward_safe(pos: Vector2, target: Vector2, amount: float) -> Vector2:
-	var step := (target-pos).limit_length(amount)
-	if not world.clear_line(pos,target):
-		var routed: Vector2=world.navigation_step(pos,target,amount)
-		if routed.length_squared()>0: step=routed
-	return move_actor(pos,step)
+	return Motion.move_toward_safe(self,pos,target,amount)
+
 
 func prayer_ally_target(index: int) -> Vector2:
 	# Sete posições ao redor do protagonista: Eli e os seis aliados.
@@ -2460,39 +2362,20 @@ func close_inventory() -> void:
 	touch.enable(mobile)
 
 func minion_alive() -> int:
-	var n:=0
-	for e in enemies:
-		if not e.boss and e.hp>0: n+=1
-	return n
+	return Spawning.minion_alive(self)
+
 
 func spawn_candidate(offscreen: bool) -> bool:
-	var candidates: Array=world.branches().duplicate()
-	for attempt in range(70):
-		var path: PackedVector2Array=candidates.pick_random()
-		var i:=randi_range(0,path.size()-2)
-		var p: Vector2=path[i].lerp(path[i+1],randf_range(0.12,0.88))
-		if not world.walkable(p) or puzzle_safe(p) or p.x>world.gate_position().x-115 or p.distance_to(world.boss_position())<230 or p.distance_to(world.start_position())<170: continue
-		if p.distance_to(player_pos)<(650.0 if offscreen else 220.0): continue
-		var crowded:=false
-		for e in enemies:
-			if e.hp>0 and p.distance_to(e.pos)<85: crowded=true
-		if crowded: continue
-		spawn_enemy(p,false)
-		return true
-	return false
+	return Spawning.spawn_candidate(self,offscreen)
+
 
 func add_initial_minions() -> void:
-	var additional:=maxi(0,MINION_INITIAL-minion_alive())
-	for i in range(additional): spawn_candidate(false)
+	Spawning.add_initial_minions(self)
+
 
 func update_spawns(delta: float) -> void:
-	spawn_clock-=delta
-	if spawn_clock>0: return
-	spawn_clock=randf_range(45,110)
-	if minion_alive()>=MINION_CAP: return
-	for i in range(enemies.size()-1,-1,-1):
-		if not enemies[i].boss and enemies[i].hp<=0 and elapsed-float(enemies[i].get("defeat_at",-999.0))>=0.85: enemies.remove_at(i)
-	spawn_candidate(true) # 1 por onda, antes eram 2–3 (média 2,5).
+	Spawning.update_spawns(self,delta)
+
 
 func kick_ball(use_facing: bool = false) -> void:
 	if stage==0 or not special_name() in ["rafinha","mafe","arthur","tiaguinho"] or kick_cd>0 or transition or (stage==5 and (final_mode==2 or dragon_reveal>0)): return
@@ -3187,50 +3070,16 @@ func memory_object_position(i: int) -> Vector2:
 	return world.v(world.region.memory_sites[i])
 
 func memory_goal() -> String:
-	if field_memory_phase==0: return "Leia a placa no início da trilha das lembranças."
-	if field_memory_phase==1:
-		if field_memory_seen.size()<5: return "Observe os objetos ao longo da trilha (%d/5)." % field_memory_seen.size()
-		return "Chegue ao marco no fim da trilha para iniciar a segunda observação."
-	if field_memory_reviewed.size()<5: return "Volte pela trilha e examine novamente (%d/5)." % field_memory_reviewed.size()
-	return "Volte à placa inicial para indicar os três objetos que mudaram."
+	return MemoryPuzzle.memory_goal(self)
+
 
 func memory_prompt(action: String) -> String:
-	var prefix: String="["+action+"] "
-	if player_pos.distance_to(memory_start_position())<95:
-		return prefix+("Responder ao desafio" if field_memory_phase==2 and field_memory_reviewed.size()==5 else "Ler instruções")
-	if player_pos.distance_to(learning_position())<90:
-		return prefix+"Marco de retorno"
-	for i in range(5):
-		if player_pos.distance_to(memory_object_position(i))<70: return prefix+"Examinar objeto"
-	return ""
+	return MemoryPuzzle.memory_prompt(self,action)
+
 
 func interact_field_memory() -> void:
-	if player_pos.distance_to(memory_start_position())<95:
-		if field_memory_phase==0:
-			field_memory_phase=1
-			show_notice("Observe cinco objetos. No fim da trilha, volte e descubra o que mudou.",6)
-		elif field_memory_phase==2 and field_memory_reviewed.size()==5: show_learning("E15")
-		else: show_notice(memory_goal(),4)
-		return
-	if player_pos.distance_to(learning_position())<90:
-		if field_memory_phase==1 and field_memory_seen.size()==5:
-			field_memory_phase=2
-			show_notice("Algo mudou. Retorne e examine os cinco objetos novamente.",5)
-		else: show_notice(memory_goal(),4)
-		return
-	for i in range(5):
-		if player_pos.distance_to(memory_object_position(i))<70:
-			if field_memory_phase==0:
-				show_notice("Leia primeiro a placa da trilha das lembranças.",3)
-				return
-			if field_memory_phase==1 and not field_memory_seen.has(i): field_memory_seen.append(i)
-			if field_memory_phase==2 and not field_memory_reviewed.has(i): field_memory_reviewed.append(i)
-			var names: Array=["Baú","Livro","Vaso","Vela","Estátua"]
-			var count: int=field_memory_seen.size() if field_memory_phase==1 else field_memory_reviewed.size()
-			var details:=["fechado","azul","alto","acesa","de pedra"]
-			if field_memory_phase==2: details=["aberto","azul","baixo","apagada","de pedra"]
-			show_notice("%s %s / Observação registrada (%d/5)." % [names[i],details[i],count],4)
-			return
+	MemoryPuzzle.interact_field_memory(self)
+
 
 func field_block_position() -> Vector2:
 	return learning_position()+Vector2(-90,-45)+Vector2(field_block)*48.0

@@ -14,7 +14,7 @@ assert set(ids)-{'E01'}<=set(re.findall(r'"(E\d+)": [a-z_]+\(\)',ui))
 assert 'original.order.reverse()' in puzzles and 'DATA[1][round_index].duplicate(true)' in puzzles
 assert '],open_final_cell)' in main and 'start_epilogue()' in main[main.index('func release_final_cell'):]
 assert 'Data.correct(selection,game.learning_words)' in ui
-assert 'learning_words=cfg.get_value' in main and 'cfg.set_value("journey","learning_words",learning_words)' in main
+assert 'learning_words=cfg.get_value' in main and 'cfg.set_value("journey","learning_words",g.learning_words)' in (root/'scripts/checkpoints.gd').read_text()
 assert 'final_cell_pending and saved_stage==5' in main
 assert 'game.stage>=3' in world
 assert 'append_learning(sprites,game.learning_position()' in world
