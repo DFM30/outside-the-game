@@ -40,6 +40,7 @@ const HD_ROCK = preload("res://assets/beta2/rock.png")
 const LearningData = preload("res://scripts/learning_data.gd")
 const Tutorial = preload("res://scripts/tutorial.gd")
 const FIELD_ART = preload("res://scripts/field_art.gd")
+const GateArt = preload("res://scripts/gate_art.gd")
 
 const Teams = preload("res://scripts/teams.gd")
 const Emblems = preload("res://scripts/emblems.gd")
@@ -328,7 +329,7 @@ func _draw() -> void:
 	for p in trees:
 		if visible_area.has_point(p): sprites.append({"kind":"tree","pos":p})
 	if not game.transition:
-		sprites.append({"kind":"gate","pos":gate_position()})
+		sprites.append_array(GateArt.parts(gate_position(),52.0 if prologue else 65.0,stage<=1,game.gate_open))
 		if stage>0 and game.graphics_quality>0:
 			var marker:Texture2D=art.texture("structure_milestone")
 			if marker!=null:
@@ -366,7 +367,7 @@ func _draw() -> void:
 		if stage>=3 and game.puzzle_round<3: learning_marker(game.learning_position(),str(LearningData.PHASES[stage][game.puzzle_round]))
 		# As lembranças são objetos do mundo: não desaparecem ao trocar de desafio.
 		if stage==4 and game.puzzle_round!=1: FIELD_ART.paint(self,game,v(region.learning_sites[1]),"E15")
-		if stage==5 and game.puzzle_round>=1: sprites.append({"kind":"pressure","pos":v(region.learning_sites[1])+Vector2(155,25)})
+		if stage==5 and game.puzzle_round>=1: sprites.append_array(GateArt.parts(v(region.learning_sites[1])+Vector2(155,25),65.0,false,game.puzzle_round>=2))
 		if stage==1 and game.farol_glow:
 			for r in [65,45,25]: draw_circle(third_position(),r,Color(0.95,0.76,0.3,0.12))
 			draw_circle(third_position(),9,Color("fff0b3"))
@@ -398,9 +399,8 @@ func _draw() -> void:
 				else:
 					var identity:String=["sheeps","bears","eagles","tigers"][int(s.team)]+("_f" if s.female else "")
 					art.actor(self,game,s.pos,s.face,identity,s.moving and game.state=="play" and not game.paused,true)
-			"gate": gate(s.pos)
+			"gate_part": GateArt.paint(self,s)
 			"reference": draw_reference(s.item)
-			"pressure": FIELD_ART.pressure_gate(self,s.pos,game.puzzle_round>=2)
 			"sign": draw_texture_rect(art.texture("structure_sign"),Rect2(s.pos-Vector2(31,56),Vector2(62,62)),false)
 			"rock": draw_texture_rect(s.tex,Rect2(s.pos-Vector2(40,48),Vector2(80,80)),false)
 			"guardian": guardian(s.pos)
@@ -624,12 +624,6 @@ func draw_ellipse_shadow(p: Vector2, w: float, h: float) -> void:
 func guardian(p: Vector2) -> void:
 	draw_ellipse_shadow(p+Vector2(0,15),21,7)
 	draw_texture_rect(art.texture("guardian"),Rect2(p-Vector2(42,62),Vector2(84,84)),false)
-
-func gate(p: Vector2) -> void:
-	var gap:=52.0 if prologue else 65.0
-	var gate_art:Texture2D=art.texture(("structure_wood_" if game.stage<=1 else "structure_stone_")+("open" if game.gate_open else "closed"))
-	if gate_art!=null:
-		draw_texture_rect(gate_art,Rect2(p-Vector2(83,gap+72),Vector2(166,(gap+72)*2)),false)
 
 func third_marker(p: Vector2) -> void:
 	draw_circle(p,42,Color(0.75,0.55,0.26,0.16))

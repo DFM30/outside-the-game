@@ -95,6 +95,3 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			stone(c,p,190,90)
 			sprite(c,"verse",p,90)
 
-static func pressure_gate(c: Node2D,p: Vector2,opened: bool) -> void:
-	var tex:=Catalog.get_texture("v3","structure_stone_open" if opened else "structure_stone_closed")
-	c.draw_texture_rect(tex,Rect2(p-Vector2(62,94),Vector2(124,188)),false)
