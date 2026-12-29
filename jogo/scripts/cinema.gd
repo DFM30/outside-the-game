@@ -48,6 +48,9 @@ func arrival(i:int)->float:
 func position_at(i:int,ending:bool)->Vector2:
 	var end:=Vector2(132+i*56,300+(i%2)*17)
 	if ending: end.x-=24
+	else:
+		# Duplas em arco, com a equipe do jogador junto ao Guardião.
+		end=Vector2(141+int(i/2.0)*129+(i%2)*55, [262,290,273,307,277,312,265,293][i])
 	var offset:=Vector2(-82,53) if ending else Vector2(-126,10)
 	var t:=arrival(i)
 	var bend:=sin(t*PI)*(9.0 if i%2 else -11.0)
@@ -93,7 +96,7 @@ func actor(tex:Texture2D,p:Vector2,size:float,dir:Vector2,distance:float,walking
 	draw_set_transform(Vector2.ZERO)
 
 func member(i:int,ending:bool)->void:
-	var team:int=game.team if ending else int(i/2.0)
+	var team:int=game.team if ending else (game.team+1+int(i/2.0))%4
 	var id:=i
 	if ending and i>=2:
 		team=game.rescue[i-2].team
@@ -114,7 +117,7 @@ func member(i:int,ending:bool)->void:
 	else:
 		speaking=id==1 and line in [3,4]
 		if not walking and speaking: dir=Vector2.LEFT
-		if not walking and line==2 and id>=2: dir=Vector2.LEFT if team>game.team else Vector2.RIGHT
+		if not walking and line==2 and id==0: dir=Vector2.LEFT
 	actor(tex,position_at(i,ending),84,dir,t*(97.64 if ending else 126.4),walking,i,speaking)
 
 func camp()->void:
@@ -136,53 +139,34 @@ func camp()->void:
 
 func prologue()->void:
 	# A dupla ainda precisa do tutorial. O mesmo portão do mapa permanece fechado.
-	var base:=Vector2(803,248)
+	var pan:=1.0 if game.reduced else smoothstep(0.0,2.3,clock)
+	var bg:=Catalog.get_texture("v3","cinema_intro")
+	draw_texture_rect(bg,Rect2(-36*pan,9,996,332),false)
+	var base:=Vector2(825-22*pan,248)
 	for part in Gate.parts(base,74,true,false):
 		shade(part.pos,23)
 		draw_texture_rect(part.tex,part.bounds,false)
 	var flame:=0.0 if game.reduced else sin(clock*5)*4
-	light(Vector2(737,233),126+flame,Color(1,0.55,0.12,0.046))
+	light(base+Vector2(-20,-5),102+flame,Color(1,0.55,0.12,0.046))
 	actor(Catalog.get_texture("v3","guardian_side"),Vector2(680,307),133,Vector2.LEFT,0,false,10,game.dialogue_index in [1,5])
 	light(Vector2(655,205),42+flame,Color(1,0.58,0.09,0.046))
-	for i in range(8): member(i,false)
+	# Desenhar primeiro quem está mais longe da câmera.
+	for i in [0,2,4,6,1,3,5,7]: member(i,false)
 	draw_string_outline(ThemeDB.fallback_font,Vector2(32,82),"A NOITE DO ENIGMA",HORIZONTAL_ALIGNMENT_LEFT,-1,30,5,Color("131628"))
 	draw_string(ThemeDB.fallback_font,Vector2(32,82),"A NOITE DO ENIGMA",HORIZONTAL_ALIGNMENT_LEFT,-1,30,Color("e8d8bf"))
-
-func crossing(i:int)->float:
-	return smoothstep(0,3.1,clock-0.5-i*0.52)
-
-func passage()->void:
-	var pan:=1.0 if game.reduced else smoothstep(0,3.8,clock)
-	var origin:=Vector2(702-330*pan,247)
-	var bg:=Catalog.get_texture("v3","cinema_intro")
-	draw_texture_rect(bg,Rect2(-140*pan,-6,1104,368),false)
-	# A mata se move mais rápido no primeiro plano.
-	for i in range(9):
-		var at:=Vector2(766+i*74-364*pan,205+sin(i*2.4)*25)
-		draw_texture_rect(Catalog.get_texture("v3","prop_pine_general"),Gate.bounds(Catalog.get_texture("v3","prop_pine_general"),at,150+i%3*30),false,Color("5d6196"))
-	for i in range(2):
-		var t:=crossing(i)
-		var p:=origin+Vector2(-212-i*69+t*470,5+i*29-36*t)
-		var key:String=["sheeps","bears","eagles","tigers"][game.team]+("_f" if not game.female else "")
-		var tex:Texture2D=game.avatar.atlas(game) if i==0 else Catalog.get_texture("v3","hero_"+key)
-		actor(tex,p,87-16*t,Vector2.RIGHT,t*471,t>0 and t<1,i,false)
-	for i in range(5):
-		var at:=Vector2(1040+i*106-481*pan,430+sin(i)*23)
-		var pine:=Catalog.get_texture("v3","prop_pine_general")
-		draw_texture_rect(pine,Gate.bounds(pine,at,140),false,Color("434475"))
 
 func _draw()->void:
 	if game==null: return
 	var ending:=mode=="ending"
-	if mode=="passage": passage()
+	if ending:
+		draw_texture(Catalog.get_texture("v3","cinema_ending"),Vector2(0,15))
+		camp()
 	else:
-		draw_texture(Catalog.get_texture("v3","cinema_"+mode),Vector2(0,15))
-		if ending: camp()
-		else: prologue()
+		prologue()
 	if not game.reduced:
 		for i in range(33):
 			var point:=Vector2(fposmod(i*151+clock*9,960),315-fposmod(i*73+clock*6,195))
 			draw_circle(point,1.2,Color(1,0.88,0.49,0.32+0.3*sin(i+clock*2)))
 	draw_rect(Rect2(0,0,960,30),Color("0d1015"))
 	draw_rect(Rect2(0,335,960,205),Color("0d1015"))
-	draw_string(ThemeDB.fallback_font,Vector2(32,21),"OUTSIDE / "+("O AMANHECER" if ending else ("A TRAVESSIA" if mode=="passage" else "PRÓLOGO")),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("d5c7bf"))
+	draw_string(ThemeDB.fallback_font,Vector2(32,21),"OUTSIDE / "+("O AMANHECER" if ending else "PRÓLOGO"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("d5c7bf"))

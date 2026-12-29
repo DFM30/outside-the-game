@@ -19,10 +19,10 @@ func run():
 			check(child.get_minimum_size().x<=504,"Largura da nota")
 	check(tip,"Playlist")
 	g.organizer_stage(1)
-	g.show_cinema("passage")
+	g.show_cinema("intro")
 	g.cinema.set_process(false)
-	g.cinema.clock=1.8
-	check(g.cinema.crossing(0)>g.cinema.crossing(1),"Passos independentes")
+	g.cinema.clock=0.8
+	check(g.cinema.arrival(7)>g.cinema.arrival(0),"Passos independentes")
 	g.cinema.queue_redraw()
 	await process_frame
 	g.hide_cinema()

@@ -944,8 +944,6 @@ func update_game(delta: float) -> void:
 		update_tutorial()
 	if stage == 0 and tutorial_step==Tutorial.DONE and gate_open and player_pos.distance_to(world.exit_position())<100:
 		enter_phase(1)
-		show_cinema("passage")
-		dialogue_after=hide_cinema
 		return
 	if stage > 0:
 		if stage in [1,2,3,4] and not boss_announced and ((stage<4 and gate_open and player_pos.x > world.gate_position().x+40 and (stage!=3 or player_pos.distance_to(world.boss_position())<260)) or (stage==4 and puzzle_round>=3 and player_pos.distance_to(world.boss_position())<175)):
