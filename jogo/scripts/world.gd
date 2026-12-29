@@ -101,25 +101,6 @@ func index_ground() -> void:
 				if not ground_clearings.has(key): ground_clearings[key]=[]
 				ground_clearings[key].append(c)
 
-func fork(side:float)->PackedVector2Array:
-	var a:=guardian_position()
-	return PackedVector2Array([a,a+Vector2(53,side*67),a+Vector2(119,side*104),a+Vector2(179,side*75),exit_position()])
-
-func draw_fork()->void:
-	for side in [-1.0,1.0]:
-		var points:=fork(side)
-		var secret:bool=side>0
-		if secret and not game.guardian_solved: points.resize(2)
-		draw_polyline(points,Color(0.17,0.09,0.12,0.65),65,true)
-		draw_polyline(points,Color("70483e") if not secret else Color("544054"),54,true)
-		for i in range(points.size()-1):
-			for j in range(9):
-				var at:=points[i].lerp(points[i+1],j/9.0)+Vector2(0,sin(j*4+i)*18)
-				draw_circle(at,2+j%3,Color(0.92,0.62,0.36,0.31))
-	if not game.guardian_solved:
-		draw_string_outline(ThemeDB.fallback_font,guardian_position()+Vector2(-95,-102),"HÁ UMA PASSAGEM SECRETA",HORIZONTAL_ALIGNMENT_LEFT,-1,15,4,Color.BLACK)
-		draw_string(ThemeDB.fallback_font,guardian_position()+Vector2(-95,-102),"HÁ UMA PASSAGEM SECRETA",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("ffe3ac"))
-
 func near_branch(p: Vector2, radius: float) -> bool:
 	for segment in ground_segments.get(Vector2i((p/GROUND_BIN).floor()),[]):
 		if p.distance_to(Geometry2D.get_closest_point_to_segment(p,segment[0],segment[1]))<=radius: return true
@@ -197,14 +178,6 @@ func walkable(p: Vector2) -> bool:
 		if rect(region.waters[water_index]).has_point(p):
 			if absf(p.y-float(region.bridge_y))>42 or (water_index==1 and not game.gate_open): return false
 	if not game.transition and game.stage==4 and not game.guardian_solved and p.x>guardian_position().x+80: return false
-	if not game.transition and game.stage==4 and p.x>guardian_position().x+30:
-		for side in [-1.0,1.0]:
-			if side>0 and not game.guardian_solved: continue
-			var route:=fork(side)
-			for j in range(route.size()-1):
-				if p.distance_to(Geometry2D.get_closest_point_to_segment(p,route[j],route[j+1]))<=35: return true
-		# Preservar o corredor de saves antigos após a revelação.
-		return game.guardian_solved and absf(p.y-guardian_position().y)<26 and p.x<=exit_position().x+35
 	if region.has("house") and rect(region.house).grow(8).has_point(p): return false
 	if not game.transition and game.stage==5 and game.puzzle_round==1 and not game.gate_open:
 		if p.x>game.learning_position().x+155.0: return false
@@ -293,7 +266,13 @@ func draw_ground_layer(stage:int,visible_area:Rect2)->void:
 	draw_set_transform(Vector2.ZERO)
 	# Uma superfície contínua: nenhuma linha ou borda interna entre trilhas e clareiras.
 	refresh_terrain()
-	if terrain_texture != null:
+	if terrain_texture != null and stage==4 and not game.transition and not game.guardian_solved:
+		# A clareira de saída só aparece quando o terreno muda.
+		var width:=guardian_position().x+128.0
+		var src:=terrain_texture.get_size()
+		src.x*=width/size.x
+		draw_texture_rect_region(terrain_texture,Rect2(0,0,width,size.y),Rect2(Vector2.ZERO,src),trail.lerp(Color("717d9d"),0.44))
+	elif terrain_texture != null:
 		draw_texture_rect(terrain_texture,Rect2(Vector2.ZERO,size),false,trail.lerp(Color("717d9d"),0.44) if stage>0 else trail)
 	for patch in [exploration_pocket]+exploration_extras:
 		if patch.is_empty() or not visible_area.grow(100).has_point(patch.pos): continue
@@ -372,12 +351,11 @@ func draw_depth_layer(stage:int,visible_area:Rect2)->void:
 		if entry.kind=="sign": labels.append([entry.pos,entry.label])
 	if stage==4 and not game.transition:
 		var g:=guardian_position()
-		draw_fork()
 		for x in [g.x-220,g.x-95]:
 			for side in [-1,1]:
 				var at:=Vector2(x,g.y+side*83)
 				sprites.append({"kind":"pillar","pos":at})
-		draw_arc(g,85,0,TAU,48,Color("a28a72"),3)
+		if not game.guardian_solved: draw_arc(g,85,0,TAU,48,Color("a28a72"),3)
 	if not game.transition:
 		sprites.append_array(GateArt.parts(gate_position(),52.0 if prologue else 65.0,stage<=1,game.gate_open,hinges.progress("main",game.gate_open,game.elapsed,game.reduced)))
 		if stage>0 and game.graphics_quality>0:

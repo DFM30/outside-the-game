@@ -40,12 +40,18 @@ func run():
 	g.organizer_stage(4)
 	g.gate_open=true
 	g.guardian_solved=false
-	check(not g.world.walkable(g.world.fork(1)[2]),"Trilha selada")
+	var start:Vector2=g.world.guardian_position()
+	var finish:Vector2=g.world.exit_position()
+	g.world.refresh_terrain()
+	check(g.world.terrain_key=="region_4" and not g.world.clear_line(start,finish),"Antes do Guardião")
 	g.guardian_solved=true
-	for side in [-1,1]:
-		var route:PackedVector2Array=g.world.fork(side)
-		for j in range(route.size()-1):
-			check(g.world.clear_line(route[j],route[j+1]),"Trilha "+str(side))
+	g.world.refresh_terrain()
+	check(g.world.terrain_key=="region_4_revealed","Terreno após o Guardião")
+	for dy in [-60,0,60]:
+		var offset:=Vector2(0,dy)
+		check(g.world.clear_line(start+offset,finish+offset),"Trilha contínua")
+	for dy in [-104,104]:
+		check(g.world.walkable(start+Vector2(119,dy)),"Posição de save anterior")
 	g.organizer_stage(5)
 	for i in range(20):
 		g.spawn_enemy(g.player_pos,false)
