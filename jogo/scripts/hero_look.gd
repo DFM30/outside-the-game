@@ -62,7 +62,7 @@ func combat_atlas(g,kind:String,base:Texture2D)->Texture2D:
 	var key:="%s/%s/%d/%d/%d"%[id(g),kind,g.hair_style,g.hair_color,g.skin_index]
 	if action_cache.has(key): return action_cache[key]
 	if action_cache.size()>12: action_cache.clear()
-	var output:=base.get_image()
+	var output:Image=base.get_image().duplicate()
 	output.convert(Image.FORMAT_RGBA8)
 	var centers:Array=[64,65,64,64,68,75]
 	var bottoms:Array=[48,48,48,48,48,48]
@@ -72,9 +72,16 @@ func combat_atlas(g,kind:String,base:Texture2D)->Texture2D:
 		bottoms=[57,44,115 if g.female else 54,61,43,109]
 		directions=[0,0,0,2,2,2]
 	elif kind=="rear":
-		centers=[64,64,64]
+		centers=[64,50,64]
 		bottoms=[48,48,78]
 		directions=[1,1,1]
+	if id(g)=="sheeps":
+		if kind=="state":
+			centers=[56,69,47,67,53,94]
+			bottoms=[63,55,117,62,50,117]
+		elif kind=="rear":
+			centers=[60,70,84]
+			bottoms=[53,52,98]
 	for n in range(centers.size()):
 		var head:=colored_head(g,directions[n])
 		var center:int=centers[n]

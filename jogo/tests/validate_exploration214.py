@@ -90,7 +90,7 @@ assert regions[3]['morse_reference'][0]<regions[3]['learning_sites'][2][0]
 assert regions[4]['memory_start'][0]<regions[4]['memory_sites'][0][0]<regions[4]['memory_sites'][-1][0]<regions[4]['learning_sites'][1][0]
 main=(ROOT/'scripts/main.gd').read_text();ui=(ROOT/'scripts/learning_panel.gd').read_text();field=(ROOT/'scripts/field_art.gd').read_text()
 alphabet=json.loads(re.search(r'const MORSE_ALPHABET = (\[[^\n]+\])',ui)[1]);codes='...- . .-. -.. .- -.. .'.split(); assert ''.join(chr(65+alphabet.index(c)) for c in codes)=='VERDADE'
-assert 'field_memory_seen.size()==5' in main and 'field_memory_reviewed.size()==5' in main and 'interact_field_memory()' in main
+assert 'g.field_memory_seen.size()==5' in (ROOT/'scripts/memory_puzzle.gd').read_text() and 'g.field_memory_reviewed.size()==5' in (ROOT/'scripts/memory_puzzle.gd').read_text() and 'interact_field_memory()' in main
 assert 'g.memory_object_position(i)' in field and 'g.field_page_position(i)' in field
 assert 'MORSE_GUIDE' in main and 'var groups' not in ui[ui.index('func morse()'):ui.index('func show_morse_reference')]
 for i in range(3): assert Image.open(ROOT/'assets/beta21'/f'page_worn_{i}.png').size==(128,128)

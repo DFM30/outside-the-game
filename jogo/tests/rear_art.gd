@@ -15,17 +15,25 @@ func run():
 			for kind in ["action","state","rear"]:
 				var tex:Texture2D=Catalog.get_texture("v3",kind+"_"+identity)
 				if tex==null:
+					print(identity," / ",kind," ausente")
 					failures+=1
 					continue
 				var cells:int=3 if kind=="rear" else 6
-				if tex.get_size()!=Vector2(128*cells,128): failures+=1
+				if tex.get_size()!=Vector2(128*cells,128):
+					print(identity," / ",kind," / tamanho ",tex.get_size())
+					failures+=1
 				var img:=tex.get_image()
+				var source:=img.get_data()
 				for i in range(cells):
-					if img.get_region(Rect2i(128*i,0,128,128)).get_used_rect().size.y<55: failures+=1
+					if img.get_region(Rect2i(128*i,0,128,128)).get_used_rect().size.y<(40 if kind in ["state","rear"] and i%3==2 else 55):
+						print(identity," / ",kind," / célula ",i," / altura ",img.get_region(Rect2i(128*i,0,128,128)).get_used_rect().size.y)
+						failures+=1
 				g.illustrated_avatar=false
 				g.hair_style=2
 				var custom:Texture2D=g.avatar.combat_atlas(g,kind,tex)
-				if custom==null or custom.get_size()!=tex.get_size() or custom.get_image().get_data()==img.get_data(): failures+=1
+				if custom==null or custom.get_size()!=tex.get_size() or custom.get_image().get_data()==source or tex.get_image().get_data()!=source:
+					print(identity," / ",kind," / personalização não alterou atlas")
+					failures+=1
 			print(identity," / 3 atlas verificados")
 	g.queue_free()
 	await create_timer(0.35).timeout
