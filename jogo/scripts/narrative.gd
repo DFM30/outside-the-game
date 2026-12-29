@@ -4,7 +4,7 @@ const BOSSES = ["", "Lobo Corrompido", "Urso Polar Corrompido", "Harpia Corrompi
 const BOSS_REPLIES = ["", "Tudo bem ter medo. Vamos continuar mesmo assim.", "Não precisamos provar nada um ao outro.", "Chega de atalhos. Vamos juntos.", "", ""]
 const INTROS = [[],
 	[["$npc","Acho que perdemos o sinal. E o juízo também."],["$player","Fica perto. Tem alguma coisa nesta floresta."],["Inscrição","A chama abre os olhos. Os olhos encontram a estrela. Acenda as pedras nessa ordem."]],
-	[["$npc","Pelo menos agora temos água. Pena que esqueci a vara de pescar."],["$player","Olha os reflexos. Eles não parecem iguais às pedras."],["Inscrição","As mesmas palavras voltam, na mesma ordem. Mas o reflexo começa onde a leitura termina."]],
+	[["$npc","Pelo menos agora temos água. Pena que esqueci a vara de pescar."],["$player","Olha os reflexos. Eles não parecem iguais às pedras."],["Inscrição","Na ponte, confie no reflexo inteiro. O código das águas só responde a quem ousa tentar."]],
 	[["$player","Você está muito quieto."],["$npc","Acho que já não consigo mais brincar com tudo isso."],["Inscrição","Procure os novos desafios e observe com cuidado."]],
 	[["$npc","Essas vozes... não quero que elas decidam quem somos."],["Inscrição","Cada objeto guarda uma lembrança. Observe os marcos."]],
 	[["$player","A casa está abandonada. Não há motivo para entrar."],["$npc","Vamos pelo jardim. Fica perto de mim."]]]
@@ -38,7 +38,20 @@ static func equivalent(value: String, alternatives: Array) -> bool:
 	for prefix in ["eu acho que e ","acredito que seja ","acho que e ","a resposta e ","e "]:
 		if s.begins_with(prefix): s=s.substr(prefix.length())
 	for a in alternatives:
-		if s==normalize(str(a)): return true
+		var target:=normalize(str(a))
+		if s==target: return true
+		if target in ["aslan","aslam","aglan"] and s in ["aslan","aslam","azlan","aslan o leao","o leao aslan"]: return true
+		if target=="jesus" and s in ["cristo","jesus cristo","cristo jesus","jesuz","o senhor jesus"]: return true
+		if target.length()<5 or s.length()>100 or s.split(" ").size()!=target.split(" ").size(): continue
+		if abs(s.length()-target.length())>1: continue
+		for i in range(mini(s.length(),target.length())):
+			if s[i]==target[i]: continue
+			if s.length()==target.length():
+				if s.substr(i+1)==target.substr(i+1): return true
+				if i+1<s.length() and s[i]==target[i+1] and s[i+1]==target[i] and s.substr(i+2)==target.substr(i+2): return true
+			elif s.erase(i,1)==target or target.erase(i,1)==s: return true
+			break
+		if abs(s.length()-target.length())==1 and (s.begins_with(target) or target.begins_with(s)): return true
 	return false
 
 static func correct_answer(value: String) -> bool:

@@ -1,11 +1,15 @@
 extends RefCounted
+const Catalog=preload("res://scripts/art_catalog.gd")
 const Trail=preload("res://scripts/trail.gd")
 ## Cenários de cada enigma: os elementos deixam de ser apenas placas de texto.
 const Teams = preload("res://scripts/teams.gd")
 const ANIMALS = [preload("res://assets/beta21/sheep.png"),preload("res://assets/beta21/bear.png"),preload("res://assets/beta21/eagle_emblem.png"),preload("res://assets/beta21/tiger.png")]
 const MORSE = preload("res://assets/beta2/morse.png")
+static var textures:Dictionary={}
 static func sprite(c: Node2D,name: String,p: Vector2,s: float=58.0) -> void:
-	var tex: Texture2D=load("res://assets/beta21/"+name+".png")
+	# Manter o recurso vivo até a execução dos comandos de desenho.
+	if not textures.has(name): textures[name]=Catalog.item(name,"beta21")
+	var tex:Texture2D=textures[name]
 	c.draw_texture_rect(tex,Rect2(p-Vector2(s/2.0,s/2.0),Vector2(s,s)),false)
 static func stone(c: Node2D,p: Vector2,w: float=58,h: float=50) -> void:
 	c.draw_rect(Rect2(p-Vector2(w/2.0,h/2.0),Vector2(w,h)),Color("4c444e"))
@@ -92,12 +96,5 @@ static func paint(c: Node2D,g,p: Vector2,id: String) -> void:
 			sprite(c,"verse",p,90)
 
 static func pressure_gate(c: Node2D,p: Vector2,opened: bool) -> void:
-	for side in [-1,1]:
-		stone(c,p+Vector2(0,side*75),38,38)
-		c.draw_circle(p+Vector2(0,side*75),8,Color("c6d6a1") if opened else Color("b15c54"))
-	if not opened:
-		c.draw_rect(Rect2(p+Vector2(-9,-58),Vector2(18,116)),Color("493c39"))
-		for i in range(8): c.draw_line(p+Vector2(-9,-54+i*15),p+Vector2(9,-54+i*15),Color("b09570"),3)
-	else:
-		c.draw_rect(Rect2(p+Vector2(-9,-56),Vector2(18,23)),Color("493c39"))
-		c.draw_rect(Rect2(p+Vector2(-9,33),Vector2(18,23)),Color("493c39"))
+	var tex:=Catalog.get_texture("v3","structure_stone_open" if opened else "structure_stone_closed")
+	c.draw_texture_rect(tex,Rect2(p-Vector2(62,94),Vector2(124,188)),false)

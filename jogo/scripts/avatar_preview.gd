@@ -1,27 +1,31 @@
 extends Control
 var game
-const Teams=preload("res://scripts/teams.gd")
-func _ready() -> void:
+var direction:=0
+var original_frames:SpriteFrames
+var frame:=0
+var clock:=0.0
+func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
-func _draw() -> void:
-	if game==null: return
+func turn():
+	direction=(direction+1)%4
+	queue_redraw()
+func _process(delta):
+	if game.reduced: return
+	clock+=delta
+	var next:=0 if fmod(clock,3.0)<1.0 else int(clock*9)%2
+	if frame!=next or (game.team==0 and not game.female and game.illustrated_avatar):
+		frame=next
+		queue_redraw()
+func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("1a1a25"))
-	var p:=size/2.0+Vector2(0,20)
-	draw_set_transform(p,0,Vector2(3.0,3.0))
-	var skin:=Color(game.SKINS[game.skin_index])
-	var hair:=Color(game.HAIRS[game.hair_color])
-	var shirt: Color=Teams.DATA[game.team].color
-	if game.female or game.hair_style>=4: draw_rect(Rect2(-11,-26,22,22 if game.hair_style==4 else 17),hair)
-	draw_rect(Rect2(-9,4,7,13),Color("242431"))
-	draw_rect(Rect2(2,4,7,13),Color("242431"))
-	draw_rect(Rect2(-12,-10,24,18),shirt.darkened(0.4))
-	draw_rect(Rect2(-8,-10,16,14),shirt)
-	preload("res://scripts/emblems.gd").paint(self,Vector2(0,-3),game.team,0.65)
-	draw_rect(Rect2(-9,-26,18,17),skin)
-	draw_rect(Rect2(-11,-28,22,7),hair)
-	if game.hair_style==1: draw_rect(Rect2(-11,-25,5,10),hair)
-	if game.hair_style in [2,3]:
-		for j in range(5): draw_circle(Vector2(-9+j*4.5,-28+(j%2)*2),4 if game.hair_style==3 else 3,hair)
-	if game.hair_style==5: draw_circle(Vector2(9,-30),5,hair)
-	draw_rect(Rect2(3,-20,3,3),Color("24212b"))
+	var col:int=[0,4,2,4][direction]
+	draw_set_transform(size/2,0,Vector2(-1 if direction==3 else 1,1))
+	if game.team==0 and not game.female and game.illustrated_avatar:
+		if original_frames==null: original_frames=preload("res://assets/v3/sheeps.gd").build()
+		var action:="parado" if fmod(clock,3.0)<1.0 else "corrida"
+		var key:String=action+"_"+["baixo","direita","cima","direita"][direction]
+		var n:=int(clock*original_frames.get_animation_speed(key))%original_frames.get_frame_count(key)
+		draw_texture_rect(original_frames.get_frame_texture(key,n),Rect2(-84,-84,168,168),false)
+	else:
+		draw_texture_rect_region(game.avatar.atlas(game),Rect2(-84,-84,168,168),Rect2((col+frame)*128,0,128,128))
 	draw_set_transform(Vector2.ZERO)

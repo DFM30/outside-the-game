@@ -19,6 +19,31 @@ func reload_game():
  g.load_checkpoint()
 func test():
  boot()
+ g.begin_stage(2)
+ g.puzzle_round=1
+ g.player_pos=g.learning_position()
+ g.interact()
+ var digits=g.water_code
+ var panel=g.modal.get_child(-1)
+ var first=digits.right(3)+digits.left(1)
+ for ch in first: panel.digit(ch)
+ panel.submit()
+ check(panel.report[0].text=="Posição errada","Posição incorreta")
+ for ch in digits.right(2)+digits.left(2): panel.digit(ch)
+ panel.submit()
+ panel.browse(-1)
+ check(panel.viewed==0 and panel.lamps[0].text==first[0],"Histórico")
+ g.close_learning()
+ await reload_game()
+ check(g.water_attempts.size()==2 and g.water_attempts[0]==first,"Histórico salvo")
+ check(digits.length()==4 and g.water_code==digits and g.has_book and g.puzzle_round==1,"Senha e Livro")
+ g.learning_words=g.LearningData.WORDS.duplicate()
+ await reload_game()
+ g.show_learning("DIARY")
+ var icons=g.modal.find_children("*","TextureRect",true,false)
+ check(icons.size()==13 and g.learning_words.size()==12,"Livro / capa e doze papéis")
+ g.close_learning()
+ g.learning_words.clear()
  g.begin_stage(3)
  g.player_pos=g.learning_position()
  g.interact()
@@ -63,6 +88,26 @@ func test():
  bad.close()
  g.load_checkpoint()
  check(g.stage==2 and g.player_name=="Legado","Backup")
+ g.begin_stage(4)
+ g.learning_words.clear()
+ g.state="play"
+ g.write_checkpoint()
+ var before_jump=FileAccess.get_file_as_bytes(g.save_path)
+ g.organizer_code="fixture-only"
+ g.organizer_prompt()
+ g.check_organizer(g.organizer_code)
+ check(g.stage==5 and g.organizer_mode and g.learning_words.size()==9,"Z da Fase IV / nove palavras anteriores")
+ g.write_checkpoint()
+ check(before_jump.size()>0 and FileAccess.get_file_as_bytes(g.save_path)==before_jump,"Save normal preservado")
+ g.organizer_mode=false
+ g.learning_words.erase("E15")
+ g.puzzle_round=3
+ g.third_solved=true
+ g.gate_open=true
+ g.player_pos=g.world.boss_position()
+ g.state="play"
+ g.update_game(0.016)
+ check(g.stage==5 and g.boss_announced and g.LearningData.complete(g.learning_words),"Dragão sem retorno à Fase IV")
  for end in ["",".bak"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(g.save_path+end))
  g.queue_free()
  await process_frame

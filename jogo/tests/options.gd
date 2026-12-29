@@ -17,6 +17,15 @@ func run():
  if FileAccess.file_exists(g.prefs_path): DirAccess.remove_absolute(ProjectSettings.globalize_path(g.prefs_path))
  root.add_child(g)
  g.finish_startup_credits()
+ check(g.music_tracks.size()==7,"Sete temas")
+ for i in range(7):
+  g.play_music(i)
+  check(g.music.stream==g.music_tracks[i] and g.music.stream.loop and g.music.stream.get_length()>23,"Tema "+str(i))
+  g.update_score(0.8)
+  check(g.music.playing and (i==0 or g.previous_music.playing),"Transição")
+  g.update_score(1.0)
+  check(not g.previous_music.playing,"Fim da transição")
+ g.play_music(0)
  g.slot=1
  g.show_settings()
  var sliders=g.modal.find_children("*","HSlider",true,false)

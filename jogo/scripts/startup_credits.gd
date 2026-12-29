@@ -64,10 +64,10 @@ func _draw() -> void:
 	for i in range(12):
 		var r := 54.0+float(i)*20.0
 		draw_arc(mid,r,0,TAU,96,Color(accent,0.025*a),1.0,true)
-	centered("O U T S I D E    •    O  E N I G M A",78,15,Color(0.68,0.64,0.73,a))
+	centered("O U T S I D E    /    O  E N I G M A",78,15,Color(0.68,0.64,0.73,a))
 	centered(str(card[0]),mid.y-82,19,Color(accent,a))
 	draw_line(mid+Vector2(-48,-49),mid+Vector2(48,-49),Color(accent,0.7*a),2.0,true)
 	centered(str(card[1]),mid.y+10,48,Color(0.96,0.93,0.90,a))
 	for i in range(CARDS.size()):
 		draw_circle(Vector2(mid.x+(i-3)*18,size.y-74),3.5,Color(accent,0.95 if i==index else 0.19))
-	centered("TOQUE PARA AVANÇAR" if OS.has_feature("mobile") else "ENTER / ESPAÇO / CLIQUE  •  AVANÇAR",size.y-34,12,Color("837d91"))
+	centered("TOQUE PARA AVANÇAR" if OS.has_feature("mobile") else "ENTER / ESPAÇO / CLIQUE  /  AVANÇAR",size.y-34,12,Color("837d91"))

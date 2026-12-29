@@ -15,8 +15,8 @@ def connected(m,i,gate=False,guardian=False,transition=False,block=False):
     def disk(p,r):
         x,y=p; draw.ellipse(((x-r)/s,(y-r)/s,(x+r)/s,(y+r)/s),fill=1)
     for path in m['paths']+([m['hidden']] if guardian and 'hidden' in m else []):
-        draw.line([(x/s,y/s) for x,y in path],fill=1,width=round(136/s))
-        for p in path:disk(p,68)
+        draw.line([(x/s,y/s) for x,y in path],fill=1,width=round((136 if transition or i==0 else 256)/s))
+        for p in path:disk(p,68 if transition or i==0 else 128)
     for p,r in m['clearings']:disk(p,r)
     a=np.array(im,dtype=bool); y,x=np.ogrid[:a.shape[0],:a.shape[1]];x=x*s;y=y*s
     a&=(x>=35)&(x<=W-35)&(y>=45)&(y<=H-40)
@@ -92,7 +92,7 @@ main=(ROOT/'scripts/main.gd').read_text();ui=(ROOT/'scripts/learning_panel.gd').
 alphabet=json.loads(re.search(r'const MORSE_ALPHABET = (\[[^\n]+\])',ui)[1]);codes='...- . .-. -.. .- -.. .'.split(); assert ''.join(chr(65+alphabet.index(c)) for c in codes)=='VERDADE'
 assert 'field_memory_seen.size()==5' in main and 'field_memory_reviewed.size()==5' in main and 'interact_field_memory()' in main
 assert 'g.memory_object_position(i)' in field and 'g.field_page_position(i)' in field
-assert 'MORSE_GUIDE' in main and '...-    /    .    /    .-.    /    -..    /    .-    /    -..    /    .' in ui
+assert 'MORSE_GUIDE' in main and 'var groups' not in ui[ui.index('func morse()'):ui.index('func show_morse_reference')]
 for i in range(3): assert Image.open(ROOT/'assets/beta21'/f'page_worn_{i}.png').size==(128,128)
 # Read the actual image groups by extracting horizontal runs of light ink at the center line.
 im=np.asarray(Image.open(ROOT/'assets/beta2/morse.png').convert('RGB')); y=im.shape[0]//2; row=im[y,:,0]>220

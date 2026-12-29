@@ -11,3 +11,12 @@ func _draw():
  draw_circle(here,9,Color("211b31"))
  draw_circle(here,6,Color("69d6ae"))
  draw_line(here,here+game.facing.normalized()*16,Color("fff2bb"),3)
+
+ var target:Vector2=center+game.current_waypoint()*ratio
+ draw_arc(target,7,0,TAU,24,Color("e9c782"),2)
+ var spots:Array[Vector2]=game.Exploration.beacons(game)
+ for i in game.visited_beacons.get(key,[]):
+  if int(i)<spots.size():
+   var at:Vector2=center+spots[i]*ratio
+   draw_circle(at,4,Color("f3df9b"))
+   draw_string(ThemeDB.fallback_font,at+Vector2(5,-5),str(int(i)+1),HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("f3df9b"))

@@ -1,0 +1,244 @@
+OUTSIDE THE GAME / BETA 2.7.0 PREVIEW.2
+Relatório de evidência automatizada
+Motor: Godot 4.8, Linux sem janela. O projeto ainda declara 4.3.
+APROVADO: bash tools/check.sh retornou 0 (9 testes GDScript + 8 scripts Python).
+APROVADO: export-pack Windows Desktop retornou 0; PCK iniciado em Godot 4.8 por 100 quadros sem janela e com retorno 0.
+APROVADO: 84 PNGs novos; dimensões verificadas; cada célula transparente contém pixels visíveis.
+APROVADO: regressões de campanha, enigmas, progressão, tutorial, salvamento, legado, backup, opções e toque sintético, nos cenários automatizados.
+NÃO TESTADO: partida manual integral, revisão visual de todos os quadros, desempenho, Windows nativo, Android físico, exportação EXE/APK/AAB, conferência bíblica nova (textos não foram alterados neste lote).
+NÃO PRONTO para lançamento final como BETA 2.7.0; prévia artística apta para avaliação.
+A execução automatizada usa posicionamento e entradas simulados. Não equivale a uma partida real.
+
+--- LOG DA SUÍTE ---
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Herói sheeps / true
+Herói bears / true
+Herói eagles / true
+Herói tigers / true
+Herói eli / true
+Herói bruno / true
+Herói sheeps_f / true
+Herói bears_f / true
+Herói eagles_f / true
+Herói tigers_f / true
+Herói eli_f / true
+Golpe bears / true
+Golpe eagles / true
+Golpe tigers / true
+Golpe eli / true
+Golpe bruno / true
+Golpe sheeps_f / true
+Golpe bears_f / true
+Golpe eagles_f / true
+Golpe tigers_f / true
+Golpe eli_f / true
+Chefe polar / true
+Chefe harpy / true
+Chefe sabre / true
+Chefe dragon / true
+Piso camp / true
+Piso forest_general / true
+Piso water_shore / true
+Piso ruins_general / true
+Piso ember_general / true
+Piso garden_general / true
+Decoração tent / true
+Decoração torch / true
+Decoração chest_prop / true
+Decoração logs / true
+Decoração pine_general / true
+Decoração oak_general / true
+Decoração rocks_general / true
+Decoração fern_general / true
+Decoração copper_tree / true
+Decoração pillar / true
+Decoração ruin_arch / true
+Decoração wall / true
+Decoração burnt_tree / true
+Decoração garden_tree / true
+Decoração garden_arch / true
+Decoração flowers / true
+Item lantern / true
+Item bible / true
+Item battery / true
+Item medicine / true
+Item beard / true
+Item bird / true
+Item delight / true
+Item page0 / true
+Item page1 / true
+Item page2 / true
+Item chest_closed / true
+Item chest_open / true
+Item vase_tall / true
+Item vase_short / true
+Item candle_on / true
+Item candle_off / true
+Item book / true
+Item statue / true
+Item note / true
+Item crown / true
+Efeito slash / true
+Efeito impact / true
+Efeito dust / true
+Efeito shockwave / true
+Efeito emerald / true
+Efeito prayer / true
+Ícone book / true
+Ícone map / true
+Ícone backpack / true
+Ícone lantern / true
+Ícone attack / true
+Ícone dash / true
+Ícone interact / true
+Ícone radiance / true
+Ícone health / true
+Ícone compass / true
+Ícone pause / true
+Ícone settings / true
+Mapa 0 / true
+Mapa 1 / true
+Mapa 2 / true
+Mapa 3 / true
+Mapa 4 / true
+Mapa 5 / true
+Avatar personalizado preservado / true
+Lotes gerais: 0 falhas.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Pista com palavras-chave / true
+Controle do pulso / true
+Etapa 1 / true
+Dano do combo 1 / true
+Etapa 2 / true
+Dano do combo 2 / true
+Etapa 3 / true
+Dano do combo 3 / true
+Janela expirada / true
+Entrada armazenada / true
+Golpe encadeado / true
+Esquiva perfeita sem duplicar carga / true
+Pulso de luz / true
+Movimento reduzido / true
+Atlas do herói / true
+Atlas wolf_idle / true
+Atlas wolf_run / true
+Atlas wolf_attack / true
+Atlas wolf_defeat / true
+Textura pine / true
+Textura oak / true
+Textura rock / true
+Textura fern / true
+Textura forest / true
+Lobo fica mais intenso / true
+Fases posteriores preservadas / true
+Combate original fora do piloto / true
+Piloto: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Sete temas true
+Tema 0 true
+Transição true
+Fim da transição true
+Tema 1 true
+Transição true
+Fim da transição true
+Tema 2 true
+Transição true
+Fim da transição true
+Tema 3 true
+Transição true
+Fim da transição true
+Tema 4 true
+Transição true
+Fim da transição true
+Tema 5 true
+Transição true
+Fim da transição true
+Tema 6 true
+Transição true
+Fim da transição true
+Canais e acessibilidade true
+Preferências true
+Jornada 2 true
+Multitoque sintético true
+Soltar corrida true
+Ícones da mochila true
+Dicas true
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Fase 1
+Fase 2
+Fase 3
+Fase 4
+Fase 5
+Campanha: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Posição incorreta true
+Histórico true
+Histórico salvo true
+Senha e Livro true
+Livro / capa e doze papéis true
+3{ "E05": "CRISTO", "E01": "CAMINHO", "E02": "É", "E08": "O" }[0, 1]1(5087.25, 1051.46)
+Livro true
+Memória true
+Bloco true
+Transição true
+Tutorial true
+Legado true
+Backup true
+Z da Fase IV / nove palavras anteriores true
+Save normal preservado true
+Dragão sem retorno à Fase IV true
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Tutorial smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beta 2.1.3 smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beta 2.1.4 exploration smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: validação da frase e inversão de sequências (Godot).
+PASS: oito controles, áreas distintas e dentro da tela, ações compartilhadas, contatos independentes, visibilidade contextual e presets Android e Windows (estático).
+PASS fase 0 : saída, 1 estações, terreno; dimensões [2400, 1400]
+PASS fase 1 : saída, 9 estações, terreno; dimensões [12430, 7680]
+PASS fase 2 : saída, 5 estações, terreno; dimensões [11300, 6400]
+PASS fase 3 : saída, 7 estações, terreno; dimensões [12470, 1920]
+PASS fase 4 : saída, 9 estações, terreno; dimensões [13635, 1920]
+PASS fase 5 : saída, 3 estações, terreno; dimensões [9785, 1300]
+PASS transição 2
+PASS transição 3
+PASS transição 4
+PASS transição 5
+PASS E10/E15/E18: locais, fluxo de ida/volta, alfabeto e imagem Morse, papéis 128x128
+PASS ponte e senha por dedução, E01, espelho novo, E08 e condições do portão (estático).
+PASS: catálogo, frase, palavras distintas, ganchos de progressão e persistência, recursos, PNG 128x128, JSON, presets (estático).
+PASS: 17 sprites RGBA de 128 × 128 px
+PASS: acesso direto, 1 trilha, 9 estações acessíveis, portão bloqueante, saída acessível depois, floresta/pedras fora da trilha, ganchos do tutorial e nenhuma palavra extra (estático).
+PASS region_0 dimensões, transparência periférica e interior contínuo
+PASS region_1 dimensões, transparência periférica e interior contínuo
+PASS region_2 dimensões, transparência periférica e interior contínuo
+PASS region_3 dimensões, transparência periférica e interior contínuo
+PASS region_4 dimensões, transparência periférica e interior contínuo
+PASS region_5 dimensões, transparência periférica e interior contínuo
+PASS transition_2 dimensões, transparência periférica e interior contínuo
+PASS transition_3 dimensões, transparência periférica e interior contínuo
+PASS transition_4 dimensões, transparência periférica e interior contínuo
+PASS transition_5 dimensões, transparência periférica e interior contínuo
+PASS region_4_revealed dimensões, transparência periférica e interior contínuo
+PASS ilha e integração estática da camada visual
+PASS: poça independente e três desenhos exclusivos próximos ao início, atalho e isolamento do save, avisos e regra do Manjar (estático).
+PASS: rescue — posições distintas e caminháveis no jardim
+PASS: prayer — posições distintas e caminháveis no jardim
+PASS: combat — posições distintas e caminháveis no jardim
+PASS: formação 2 por equipe, seis reforços, oração, cutscene e corrida única — inspeção estática.
+
+--- EXPORTAÇÃO E BOOT DO PCK ---
+[ DONE ] savepack
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+

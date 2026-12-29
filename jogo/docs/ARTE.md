@@ -22,3 +22,6 @@ Todos em assets/trail, 128 × 128 px cada.
 - spark0.png a spark5.png • Sequência de coleta
 ## Cenário e leitura
 Manter o chão contínuo nas clareiras, a água fria da fase II e a luz quente da saída. Iluminar o contorno dos objetos pequenos sem cobrir a pista. Manter o contato dos pés com o solo, variar altura do tronco ao caminhar e conservar a telemetria de ataques no chão. Na cena final, clarear aos poucos.
+
+## Água e Livro / 2.6.0
+Cenários originais de 960 × 540 em assets/moon. bridge.png representa a travessia inicial, lock.png acrescenta o arco das luzes e book.png traz a encadernação aberta. Os recursos stone.png e paper.png são RGBA 128 × 128. A arte é gerada por tools/moon.mjs com Node e ImageMagick. Os textos e comandos são desenhados pelo jogo.

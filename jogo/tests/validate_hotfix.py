@@ -16,7 +16,7 @@ assert 'func _input(event: InputEvent)' in main and '[KEY_Z,KEY_O]' in main
 assert 'organizer_mode=true\n\t\tbegin_stage(next_stage)' in main
 assert 'if organizer_mode: return' in main
 assert 'mini(40,MAX_HP-hp)' in main and 'healing_reward(healed)' in main
-assert all(t in main for t in ['Pilhas • recarga','Bíblia • mais uma oportunidade','COLECIONÁVEL ENCONTRADO','INSCRIÇÃO DECIFRADA'])
+assert all(t in main for t in ['Pilhas / recarga','Bíblia / mais uma oportunidade','COLECIONÁVEL ENCONTRADO','INSCRIÇÃO DECIFRADA'])
 assert 'reflection_pond' in world and 'match 2-i' in world
 river=world.split('func draw_river(',1)[1].split('func draw_reflection_pond(',1)[0]
 assert 'puzzle_positions' not in river and 'reflection' not in river

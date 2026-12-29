@@ -34,6 +34,8 @@ func run() -> void:
 	go(game.learning_position())
 	var board=game.modal.get_child(game.modal.get_child_count()-1)
 	check(board.id=="E18","Painel da mensagem")
+	var image=board.body.find_children("*","TextureRect",true,false).back()
+	check(image.size==Vector2(810,155) and image.position.y+image.size.y<320,"Morse dentro do painel e acima da resposta")
 	board.show_morse_reference()
 	check(board.id=="MORSE_GUIDE","Consulta dentro do painel")
 	board.return_to_morse()

@@ -41,6 +41,7 @@ def surface(mask, origin=(0,0)):
 
 def render(region, name, hidden=False):
     global SCALE
+    RADIUS=128 if name.startswith('region_') and name!='region_0' else 68
     w,h=region['size']; SCALE=4 if max(w,h)>8000 else 2
     mask=Image.new('L',((w+SCALE-1)//SCALE,(h+SCALE-1)//SCALE));d=ImageDraw.Draw(mask)
     def circle(p,r):

@@ -1,0 +1,72 @@
+Canais e acessibilidade true
+Preferências true
+Jornada 2 true
+Multitoque sintético true
+Soltar corrida true
+Ícones da mochila true
+Dicas true
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Fase 1
+Fase 2
+Fase 3
+Fase 4
+Fase 5
+Campanha: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Senha e Livro true
+Livro / capa e doze papéis true
+3{ "E05": "CRISTO" }[0, 1]1(5087.25, 1051.46)
+Livro true
+Memória true
+Bloco true
+Transição true
+Tutorial true
+Legado true
+Backup true
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Tutorial smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beta 2.1.3 smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beta 2.1.4 exploration smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: validação da frase e inversão de sequências (Godot).
+PASS: sete controles, áreas distintas e dentro da tela, ações compartilhadas, contatos independentes, visibilidade contextual e presets Android e Windows (estático).
+PASS fase 0 : saída, 1 estações, terreno; dimensões [2400, 1400]
+PASS fase 1 : saída, 9 estações, terreno; dimensões [12430, 7680]
+PASS fase 2 : saída, 5 estações, terreno; dimensões [11300, 6400]
+PASS fase 3 : saída, 7 estações, terreno; dimensões [12470, 1920]
+PASS fase 4 : saída, 9 estações, terreno; dimensões [13635, 1920]
+PASS fase 5 : saída, 3 estações, terreno; dimensões [9785, 1300]
+PASS transição 2
+PASS transição 3
+PASS transição 4
+PASS transição 5
+PASS E10/E15/E18: locais, fluxo de ida/volta, alfabeto e imagem Morse, papéis 128x128
+PASS ponte e senha em ordem inversa, E01, espelho novo, E08 e condições do portão (estático).
+PASS: catálogo, frase, palavras distintas, ganchos de progressão e persistência, recursos, PNG 128x128, JSON, presets (estático).
+PASS: 17 sprites RGBA de 128 × 128 px
+PASS: acesso direto, 1 trilha, 9 estações acessíveis, portão bloqueante, saída acessível depois, floresta/pedras fora da trilha, ganchos do tutorial e nenhuma palavra extra (estático).
+PASS region_0 dimensões, transparência periférica e interior contínuo
+PASS region_1 dimensões, transparência periférica e interior contínuo
+PASS region_2 dimensões, transparência periférica e interior contínuo
+PASS region_3 dimensões, transparência periférica e interior contínuo
+PASS region_4 dimensões, transparência periférica e interior contínuo
+PASS region_5 dimensões, transparência periférica e interior contínuo
+PASS transition_2 dimensões, transparência periférica e interior contínuo
+PASS transition_3 dimensões, transparência periférica e interior contínuo
+PASS transition_4 dimensões, transparência periférica e interior contínuo
+PASS transition_5 dimensões, transparência periférica e interior contínuo
+PASS region_4_revealed dimensões, transparência periférica e interior contínuo
+PASS ilha e integração estática da camada visual
+PASS: poça independente e três desenhos exclusivos próximos ao início, atalho e isolamento do save, avisos e regra do Manjar (estático).
+PASS: rescue — posições distintas e caminháveis no jardim
+PASS: prayer — posições distintas e caminháveis no jardim
+PASS: combat — posições distintas e caminháveis no jardim
+PASS: formação 2 por equipe, seis reforços, oração, cutscene e corrida única — inspeção estática.

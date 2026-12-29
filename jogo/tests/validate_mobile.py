@@ -5,7 +5,7 @@ r=Path(__file__).resolve().parents[1]
 s=(r/'scripts/touch.gd').read_text(); m=(r/'scripts/main.gd').read_text()
 buttons={k:(int(x),int(y)) for k,x,y in re.findall(r'"(\w+)":Vector2\((\d+),(\d+)\)',s)}
 radii={k:float(v) for k,v in re.findall(r'"(\w+)":(\d+\.\d+)',s)}
-assert set(buttons)==set(radii)=={'attack','interact','dash','run','lantern','inventory','special'}
+assert set(buttons)==set(radii)=={'attack','interact','dash','run','lantern','inventory','special','radiance'}
 for k,(x,y) in buttons.items():
     rad=radii[k]; assert rad<=x<=960-rad and rad<=y<=540-rad
     assert math.dist((x,y),(110,435))>=78+rad
@@ -22,4 +22,4 @@ assert 'platform="Android"' in (r/'export_presets.cfg').read_text()
 assert 'platform="Windows Desktop"' in (r/'export_presets.cfg').read_text()
 assert 'var mobile := true' in m and 'mobile = OS.has_feature("mobile")' in m
 assert 'func toggle_touch()' not in m and 'touch.enable(mobile)' in m
-print('PASS: sete controles, áreas distintas e dentro da tela, ações compartilhadas, contatos independentes, visibilidade contextual e presets Android e Windows (estático).')
+print('PASS: oito controles, áreas distintas e dentro da tela, ações compartilhadas, contatos independentes, visibilidade contextual e presets Android e Windows (estático).')

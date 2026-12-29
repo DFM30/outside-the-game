@@ -1,4 +1,5 @@
 extends Control
+const Catalog=preload("res://scripts/art_catalog.gd")
 const Data = preload("res://scripts/learning_data.gd")
 const Teams = preload("res://scripts/teams.gd")
 const Narrative = preload("res://scripts/narrative.gd")
@@ -58,13 +59,17 @@ func build(message: String="") -> void:
 		cell.stretch_mode=TextureRect.STRETCH_SCALE
 		cell.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		body.add_child(cell)
+	if id=="DIARY":
+		papers()
+		return
 	game.panel(body,Vector2(36,24),Vector2(888,492),Color(0.16,0.12,0.20,0.92))
-	var heading: String="O que você aprendeu até aqui?" if id=="FINAL" else ("Diário do aprendizado" if id=="DIARY" else ("Alfabeto Morse" if id=="MORSE_GUIDE" else str(Data.TITLES[id])))
+	var heading: String="O que você aprendeu até aqui?" if id=="FINAL" else ("Pistas e descobertas" if id=="NOTES" else ("Alfabeto Morse" if id=="MORSE_GUIDE" else str(Data.TITLES[id])))
 	txt(heading,65,39,715,42,27)
 	if game.Trail.CLUES.has(id):
 		btn("Dica",770,40,117,40,func(): feedback.text=game.Trail.hint(game,id))
 	feedback=txt(message,65,435,825,32,16)
-	if id!="FINAL": btn("Voltar",700,472,190,35,game.close_learning)
+	if id=="NOTES": btn("Livro",700,472,190,35,game.open_diary_from_inventory)
+	elif id!="FINAL": btn("Voltar",700,472,190,35,game.close_learning)
 	match id:
 		"E02": mirror()
 		"E05": testimony()
@@ -79,7 +84,7 @@ func build(message: String="") -> void:
 		"E19": pressure()
 		"E21": verse()
 		"FINAL": final_puzzle()
-		"DIARY": diary()
+		"NOTES": diary()
 func fail(message: String="Ainda não. Observe as pistas e tente novamente.") -> void:
 	feedback.text=message
 func solve() -> void:
@@ -135,11 +140,11 @@ func light() -> void:
 	color_panel(70,145,820,108,Color("4d4551"))
 	for j in range(5):
 		color_panel(156+j*130,159,110,78,Color("252330"))
-		var symbol: String=LIGHT_ORDER[j] if revealed and step==0 else (str(selection[j]) if j<selection.size() else "·")
+		var symbol: String=LIGHT_ORDER[j] if revealed and step==0 else (str(selection[j]) if j<selection.size() else "/")
 		var l:=txt(symbol,156+j*130,164,110,70,43)
 		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	if not revealed: btn("Acender lanterna",285,286,390,68,reveal_light)
-	elif step==0: btn("Apagar luz • reproduzir",285,286,390,68,hide_light)
+	elif step==0: btn("Apagar luz / reproduzir",285,286,390,68,hide_light)
 	else:
 		for i in range(SYMBOLS.size()): btn(SYMBOLS[i],83+i*133,278,124,77,add_symbol.bind(SYMBOLS[i]))
 		btn("Rever inscrição",65,472,205,35,review_light)
@@ -191,7 +196,7 @@ func text_answer(question: String, answer: String, y: float) -> void:
 	entry.text_submitted.connect(check_text.bind(answer))
 	btn("Confirmar",680,y+45,210,42,func(): check_text(entry.text,answer))
 func check_text(value: String, answer: String) -> void:
-	if Narrative.normalize(value)==Narrative.normalize(answer): solve()
+	if Narrative.equivalent(value,[answer]) or (answer=="AMOR" and Narrative.normalize(value) in ["amro","amor","o amor"]) or (answer=="VIDA" and Narrative.normalize(value) in ["a vida","v ida","vida","vdia"]): solve()
 	else: fail()
 func balance() -> void:
 	txt("Distribua todas as cinco pedras. Os dois pratos precisam ter o mesmo peso.",65,91,830,45)
@@ -206,7 +211,7 @@ func balance() -> void:
 		var b:=btn("",x,302,153,110,cycle_weight.bind(i))
 		b.add_theme_stylebox_override("normal",game.style(Color(["3c3542","554552","3c5155"][options[i]]),Color("a58e6d")))
 		art("rock",x+39,305,75,68)
-		txt("%d • %s" % [[1,2,3,4,6][i],["Fora","Esq.","Dir."][options[i]]],x+9,375,138,28,16)
+		txt("%d / %s" % [[1,2,3,4,6][i],["Fora","Esq.","Dir."][options[i]]],x+9,375,138,28,16)
 	btn("Confirmar equilíbrio",65,472,320,35,check_balance)
 
 func cycle_weight(i: int) -> void:
@@ -294,15 +299,13 @@ func morse() -> void:
 	txt("Decifre a mensagem. Cada grupo de pontos e traços representa uma letra.",65,94,830,45)
 	var img=TextureRect.new()
 	img.texture=preload("res://assets/beta2/morse.png")
-	img.position=Vector2(75,145)
-	img.size=Vector2(810,125)
 	img.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	img.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR
 	img.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	img.position=Vector2(75,145)
+	img.size=Vector2(810,155)
 	body.add_child(img)
-	var groups:=txt("...-    /    .    /    .-.    /    -..    /    .-    /    -..    /    .",65,275,830,38,24)
-	groups.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	text_answer("Qual é a palavra?","VERDADE",320)
 	btn("Consultar alfabeto",65,472,300,35,show_morse_reference)
 
@@ -316,7 +319,7 @@ func return_to_morse() -> void:
 	build()
 
 func morse_guide() -> void:
-	txt("Ponto = sinal curto • Traço = sinal longo. Cada grupo equivale a uma letra.",65,92,830,44,19)
+	txt("Ponto = sinal curto / Traço = sinal longo. Cada grupo equivale a uma letra.",65,92,830,44,19)
 	for i in range(26):
 		var col: int=int(i/7.0)
 		var row: int=i%7
@@ -349,7 +352,7 @@ func reset_block() -> void:
 	block=Vector2i(0,1)
 	build()
 func verse() -> void:
-	txt("1 Coríntios 13:13 (ARA) • Uma das inscrições foi adulterada.",65,95,830,50,22)
+	txt("1 Coríntios 13:13 (ARA) / Uma das inscrições foi adulterada.",65,95,830,50,22)
 	color_panel(70,151,820,144,Color("66523d"))
 	var parts=["FÉ","ESPERANÇA","AMOR","PODER"]
 	for i in range(4):
@@ -363,25 +366,25 @@ func select_verse(i: int) -> void:
 	build()
 
 func diary() -> void:
-	txt("Aprendizados   •   %d / 12" % game.learning_words.size(),65,90,830,38)
+	txt("Aprendizados   /   %d / 12" % game.learning_words.size(),65,90,830,38)
 	var scroll=ScrollContainer.new()
 	scroll.position=Vector2(65,135)
 	scroll.size=Vector2(827,285)
 	body.add_child(scroll)
 	var rows=VBoxContainer.new()
 	scroll.add_child(rows)
-	var lines=["AGORA   /   "+game.objective_label.text.replace("\n","  •  ")]
+	var lines=["AGORA   /   "+game.objective_label.text.replace("\n","  /  ")]
 	var key:String=game.Trail.active(game)
 	if key=="E01": lines.append("O reflexo começa onde a leitura termina.")
 	for k in game.learning_words:
-		lines.append(str(Data.TITLES.get(k,k))+"   •   "+str(game.learning_words[k]))
+		lines.append(str(Data.TITLES.get(k,k))+"   /   "+str(game.learning_words[k]))
 	for k in game.clue_levels:
 		if not game.Trail.CLUES.has(k): continue
 		for i in range(mini(game.clue_levels[k],3)):
 			lines.append(str(Data.TITLES.get(k,"Inscrições" if k=="I" else "Farol"))+"   /   "+game.Trail.CLUES[k][i])
 	for item_name in game.discoveries:
 		var data:Array=game.Trail.ITEMS.get(item_name,["note","Referência da trilha."])
-		lines.append(item_name+"   •   "+data[1])
+		lines.append(item_name+"   /   "+data[1])
 	for line in lines:
 		var l:Label=game.label(rows,line,Vector2.ZERO,Vector2(780,40),18)
 		l.custom_minimum_size=Vector2(780,39)
@@ -419,7 +422,7 @@ func art(name: String, x: float,y: float,w: float,h: float) -> TextureRect:
 	var t:=TextureRect.new()
 	if name=="medicine": t.texture=game.Trail.icon(name)
 	elif name.begins_with("page_worn_"): t.texture=game.Trail.icon("page"+name.right(1))
-	else: t.texture=load("res://assets/beta21/"+name+".png")
+	else: t.texture=Catalog.item(name,"beta21")
 	t.position=Vector2(x,y)
 	t.size=Vector2(w,h)
 	t.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
@@ -447,3 +450,36 @@ func animal_card(i: int, animal: int, x: float,y: float, clickable: bool) -> voi
 	body.add_child(sprite)
 	txt(str(team.name),x+5,y+2,98,25,13)
 
+
+func papers():
+	var cover=TextureRect.new()
+	cover.texture=preload("res://assets/moon/book.png")
+	cover.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	cover.size=Vector2(960,540)
+	cover.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	body.add_child(cover)
+	txt("LIVRO / %d de 12 papéis" % game.learning_words.size(),84,30,700,52,26)
+	var ids=game.learning_words.keys()
+	for i in range(12):
+		var x:=92+int(i/6.0)*410+(i%2)*177
+		var y:=125+int((i%6)/2.0)*92
+		if i>=ids.size():
+			var empty=txt("—",x,y,170,89,22)
+			empty.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			empty.add_theme_color_override("font_color",Color("94734e"))
+			continue
+		var pic=TextureRect.new()
+		pic.texture=preload("res://assets/moon/paper.png")
+		pic.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		pic.position=Vector2(x,y-12)
+		pic.size=Vector2(175,111)
+		body.add_child(pic)
+		var ink=txt(game.learning_words[ids[i]],x,y,175,85,17)
+		ink.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		ink.add_theme_color_override("font_color",Color("38263c"))
+		ink.add_theme_constant_override("outline_size",0)
+	btn("Pistas e descobertas",80,463,275,48,func(): game.show_learning("NOTES"))
+	btn("Mapa",365,463,125,48,game.open_map)
+	if game.Trail.active(game)=="E19" and not game.block_history.is_empty():
+		btn("Desfazer bloco",500,463,148,48,game.undo_block)
+	btn("Fechar",659,463,214,48,game.close_learning)

@@ -1,5 +1,20 @@
+# Outside The Game / O Enigma / BETA 2.7.0 — RC2
+
+Na edição pública, configure OUTSIDE_ORGANIZER_PIN localmente para habilitar o modo organizador. Sem a variável, o acesso fica desabilitado.
+
+Direção de Arte: Claude Code, equipe de arte, Davi Machado e ChatGPT.
+
+Versão integrada para teste de campanha, com arte, combate, exploração, iluminação e interface. Veja [docs/Revisao_RC2.md](docs/Revisao_RC2.md) para o escopo, limitações e roteiro de teste, e [docs/TESTES_RC2.txt](docs/TESTES_RC2.txt) para evidências.
+
+Abra project.godot no Godot e pressione F5. O projeto declara 4.3; testes e exportação de PCK foram executados no Godot 4.8 para Linux sem janela. O PCK requer Godot 4.8. Não é APK nem EXE. A homologação prática está pendente.
+
+Controle: WASD / setas, Shift corre, Espaço esquiva, J / mouse ataca, E interage, F lanterna, Q ação anterior, R pulso, Tab mochila, L Livro, M mapa, H dica. O Guardião entrega o Livro no fim do tutorial; os doze papéis têm seu registro automático. Os cinco confrontos podem ser testados isoladamente pelo modo organizador existente, sem modificar a jornada normal.
+
+O projeto preserva a sequência principal, o equilíbrio de equipes, enigmas, mensagem final e fluxo de oração/cela/epílogo. A trilha original de sete temas permanece. Os novos bolsões de exploração não alteram a sequência de desafios.
+
+## Histórico de versões anteriores
+
 # Outside The Game — O Enigma • BETA 2.5.0
-Na cópia pública, o acesso do organizador depende da variável local OUTSIDE_ORGANIZER_PIN. Sem essa variável, permanece desabilitado.
 Aventura cristã de investigação para uma pessoa, offline. Versão de desenvolvimento aguardando homologação. A primeira fase preserva as inscrições e os labirintos. Na água, leia a frase normalmente e interprete o reflexo. Doze descobertas ligam os desafios à cela do dragão.
 
 Abra project.godot no Godot. O projeto declara 4.3 e foi testado no Godot 4.8 em Linux sem vídeo. O pacote PCK separado requer Godot 4.8. Não há executável Windows ou Android nesta entrega.

@@ -2,14 +2,19 @@ extends Node2D
 const Trail=preload("res://scripts/trail.gd")
 ## Mapas v0.4: uma geometria única para trilhas, objetos e colisões.
 var game
+const VisualV3=preload("res://scripts/visual_v3.gd")
+var art=VisualV3.new()
 const Predators = preload("res://scripts/predators.gd")
 const Dragon = preload("res://scripts/dragon.gd")
 const Puzzles = preload("res://scripts/puzzles.gd")
-const TRAIL_RADIUS := 68.0
+var TRAIL_RADIUS:=68.0
 var maps: Array = []
 var region: Dictionary = {}
 var paths: Array = []
 var clearings: Array = []
+var exploration_pocket:Dictionary={}
+var exploration_extras:Array[Dictionary]=[]
+const Exploration=preload("res://scripts/exploration_v3.gd")
 var trees: Array[Vector2] = []
 var rocks: Array[Rect2] = []
 var flecks: Array[Vector2] = []
@@ -32,7 +37,6 @@ const HD_WATER = preload("res://assets/beta2/water.png")
 const HD_TREE = preload("res://assets/beta2/tree.png")
 const HD_TREE_RED = preload("res://assets/beta2/tree_red.png")
 const HD_ROCK = preload("res://assets/beta2/rock.png")
-const HD_GEAR = preload("res://assets/beta2/gear.png")
 const LearningData = preload("res://scripts/learning_data.gd")
 const Tutorial = preload("res://scripts/tutorial.gd")
 const FIELD_ART = preload("res://scripts/field_art.gd")
@@ -58,7 +62,7 @@ func third_position() -> Vector2: return v(region.third)
 func puzzle_positions() -> Array:
 	if game.transition or game.stage==0 or game.stage>=3: return []
 	if game.stage==1 and game.puzzle_round>=2: return []
-	if game.stage==2 and game.puzzle_round>=2: return []
+	if game.stage==2: return []
 	var result: Array = []
 	for p in region.rounds[game.puzzle_round]: result.append(v(p))
 	return result
@@ -104,6 +108,7 @@ func on_ground(p: Vector2) -> bool:
 
 func configure(is_prologue: bool) -> void:
 	prologue=is_prologue
+	TRAIL_RADIUS=68.0 if game.transition or is_prologue else 128.0
 	if maps.is_empty():
 		var raw: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://maps/regions.json"))
 		if raw is Array: maps=raw
@@ -120,7 +125,22 @@ func configure(is_prologue: bool) -> void:
 		paths.append(points)
 	for c in region.clearings: clearings.append({"pos":v(c[0]),"radius":float(c[1])})
 	index_ground()
+	exploration_extras.clear()
+	exploration_pocket=Exploration.pocket(self,game.stage,0.19 if game.stage==2 else 0.42)
+	if not exploration_pocket.is_empty():
+		clearings.append({"pos":exploration_pocket.pos,"radius":exploration_pocket.radius})
+		index_ground()
+	if not game.transition and game.stage>0:
+		for fraction in ([0.2,0.62] if game.stage<=2 else [0.18,0.62,0.77]):
+			var extra:Dictionary=Exploration.pocket(self,game.stage,fraction)
+			if not extra.is_empty():
+				exploration_extras.append(extra)
+				clearings.append({"pos":extra.pos,"radius":extra.radius})
+				index_ground()
 	for p in region.trees: trees.append(v(p))
+	if not exploration_pocket.is_empty():
+		var item_pos:Vector2=exploration_pocket.item
+		trees.append(item_pos+Vector2(13,29))
 	for r in region.rocks: rocks.append(rect(r))
 	rng.seed=740+int(game.stage)*311
 	for i in range(mini(5500,int(size.x*size.y/1000.0))):
@@ -219,15 +239,23 @@ func _draw() -> void:
 	var center: Vector2=game.camera.get_screen_center_position() if is_instance_valid(game.camera) else start_position()
 	var visible_area:=Rect2(center-Vector2(640,420),Vector2(1280,840))
 	draw_rect(Rect2(Vector2.ZERO,size),ground.darkened(0.22))
-	if game.graphics_quality>0:
-		var a:=visible_area.intersection(Rect2(Vector2.ZERO,size))
-		for x in range(int(a.position.x/128.0)*128,int(a.end.x)+128,128):
-			for y in range(int(a.position.y/128.0)*128,int(a.end.y)+128,128):
-				draw_texture_rect(HD_GROUND[stage],Rect2(x,y,128,128),false,Color(0.72,0.72,0.72,1.0))
+	var ground_area:=visible_area.intersection(Rect2(Vector2.ZERO,size))
+	var ground_tex:Texture2D=art.texture(["ground_camp","ground_forest_general","ground_water_shore","ground_ruins_general","ground_ember_general","ground_garden_general"][stage])
+	if ground_tex==null: ground_tex=HD_GROUND[stage]
+	for x in range(floori(ground_area.position.x/512)*512,ceili(ground_area.end.x/512)*512,512):
+		for y in range(floori(ground_area.position.y/512)*512,ceili(ground_area.end.y/512)*512,512):
+			draw_set_transform(Vector2(x+256,y+256),0,Vector2(1 if int(x/512)%2==0 else -1,1 if int(y/512)%2==0 else -1))
+			draw_texture_rect(ground_tex,Rect2(-256,-256,512,512),false,Color("b2c4da"))
+	draw_set_transform(Vector2.ZERO)
 	# Uma superfície contínua: nenhuma linha ou borda interna entre trilhas e clareiras.
 	refresh_terrain()
 	if terrain_texture != null:
-		draw_texture_rect(terrain_texture,Rect2(Vector2.ZERO,size),false,trail)
+		draw_texture_rect(terrain_texture,Rect2(Vector2.ZERO,size),false,trail.lerp(Color("717d9d"),0.44) if stage>0 else trail)
+	for patch in [exploration_pocket]+exploration_extras:
+		if patch.is_empty() or not visible_area.grow(100).has_point(patch.pos): continue
+		var pocket:Vector2=patch.pos
+		var radius:float=patch.radius
+		for i in range(8): draw_circle(pocket,radius-float(i)*8.0,Color(0.31,0.34,0.24,0.035))
 	for p in flecks:
 		if visible_area.has_point(p):
 			var c:=ground.lightened(0.11) if int(p.x)%3==0 else ground.darkened(0.14)
@@ -259,18 +287,34 @@ func _draw() -> void:
 	if not game.transition and stage in [1,2,3,4]:
 		draw_circle(boss_position(),145,Color(ground.r,ground.g,ground.b,0.12))
 		draw_arc(boss_position(),138,0,TAU,64,trail,3)
+	if game.graphics_quality>1:
+		var themed_props: Array=[["prop_tent","prop_logs","prop_chest_prop"],["prop_fern_general","structure_logs"],["prop_rocks_general","prop_fern_general"],["prop_pillar","prop_wall","prop_ruin_arch"],["prop_wall","structure_logs"],["prop_flowers","prop_garden_arch"]][stage]
+		for t in trees:
+			if not visible_area.has_point(t) or abs(int(t.x*0.31+t.y*0.17))%7!=0: continue
+			var at:=t+Vector2(56,14)
+			if on_ground(at): continue
+			var prop:Texture2D=art.texture(themed_props[abs(int(t.x+t.y))%themed_props.size()])
+			if prop!=null: draw_texture_rect(prop,Rect2(at-Vector2(40,65),Vector2(80,80)),false)
+		if not game.transition:
+			var torch:Texture2D=art.texture("prop_torch")
+			if torch!=null:
+				for side in [-1,1]:
+					var at:=gate_position()+Vector2(0,side*110)
+					if visible_area.has_point(at):
+						draw_circle(at-Vector2(0,28),35,Color(1,0.69,0.25,0.10))
+						draw_texture_rect(torch,Rect2(at-Vector2(32,57),Vector2(64,64)),false)
+	var sprites: Array[Dictionary]=[]
+	var labels:Array=[]
 	for r in rocks:
 		if visible_area.intersects(r):
-			draw_circle(r.get_center(),24,ground.darkened(0.23))
-			draw_circle(r.get_center()-Vector2(4,6),19,Color("704047") if stage==4 else Color("64616a"))
-			if game.graphics_quality>0: draw_texture_rect(HD_ROCK,Rect2(r.get_center()-Vector2(28,32),Vector2(56,56)),false)
+			var key:String="structure_icerock" if stage==2 else ("structure_emberrock" if stage==4 else "structure_mossrock")
+			sprites.append({"kind":"rock","pos":r.get_center(),"tex":art.texture(key)})
 	for item in region.landmarks:
-		var p:=v(item[0])+Vector2(-43,-70)
-		if not visible_area.has_point(p): continue
-		var name_text: String=item[1]
-		var width: float=ThemeDB.fallback_font.get_string_size(name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x
-		draw_rect(Rect2(p+Vector2(-3,-17),Vector2(width+6,22)),Color("332b28"))
-		draw_string(ThemeDB.fallback_font,p,name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("d9c6a0"))
+		var at:=v(item[0])
+		if not visible_area.has_point(at): continue
+		if at.distance_to(gate_position())<145: at=gate_position()+Vector2(-145,-62)
+		sprites.append({"kind":"sign","pos":at})
+		labels.append([at,item[1]])
 	if stage==4 and not game.transition:
 		var g:=guardian_position()
 		for x in [g.x-220,g.x-95]:
@@ -281,52 +325,91 @@ func _draw() -> void:
 				draw_circle(at-Vector2(0,27),7,Color("72665a"))
 				draw_circle(at-Vector2(0,27),4,Color("827668"))
 		draw_arc(g,85,0,TAU,48,Color("a28a72"),3)
-	var sprites: Array[Dictionary]=[]
 	for p in trees:
 		if visible_area.has_point(p): sprites.append({"kind":"tree","pos":p})
-	if not game.transition: gate(gate_position())
+	if not game.transition:
+		sprites.append({"kind":"gate","pos":gate_position()})
+		if stage>0 and game.graphics_quality>0:
+			var marker:Texture2D=art.texture("structure_milestone")
+			if marker!=null:
+				for pt in Exploration.beacons(game):
+					var at:Vector2=pt+Vector2(-32,-19)
+					if visible_area.has_point(at): draw_texture_rect(marker,Rect2(at-Vector2(25,49),Vector2(50,50)),false)
 	if game.transition:
 		for item in game.transition_items:
 			if item.taken and item.ref_id in ["battery","battery_extra","bible","beard","bird","inscription"]: continue
-			draw_reference(item)
+			sprites.append({"kind":"reference","pos":item.pos,"item":item})
 	elif prologue:
 		draw_tutorial()
-		for i in range(5):
-			var p:=v(region.team)+Vector2(i*37,(i%2*2-1)*46)
-			sprites.append({"kind":"person","pos":p,"color":game.team_color,"face":Vector2.RIGHT,"npc":true,"skin":i%6,"hair":i%5,"style":i%6,"female":i%2==1})
-		sprites.append({"kind":"guardian","pos":guardian_position()})
+		for member in game.party.friends:
+			sprites.append({"kind":"person","pos":member.pos,"face":member.face,"npc":true,"female":member.female,"team":member.team,"moving":member.moving})
+		sprites.append({"kind":"guardian","pos":guardian_position()+Vector2(-14,36)})
 	else:
+		if not exploration_pocket.is_empty() and not game.pickups.has("riddle_"+str(stage+1)):
+			var at:Vector2=exploration_pocket.item
+			if visible_area.has_point(at):
+				# No luminous marker; rendered behind the y-sorted foliage.
+				Trail.item(self,"note" if stage<=4 else "chest_closed",at,38,true)
 		var points:=puzzle_positions()
 		for i in range(points.size()): rune(points[i],i,game.lit_runes.has(i))
+		if stage==2 and game.puzzle_round<2:
+			var at:Vector2=game.learning_position()
+			for k in range(10,0,-1): draw_circle(at,16*k,Color(1,0.73,0.28,0.065))
+			for side in [-1,1]:
+				for j in range(5):
+					var pt:Vector2=at+Vector2(side*(128+j*7),j*28-98)
+					draw_texture_rect(HD_ROCK,Rect2(pt,Vector2(52,48)),false,Color("949bca"))
+			draw_texture_rect(preload("res://assets/moon/stone.png"),Rect2(at-Vector2(90,145),Vector2(180,180)),false)
+			draw_string(ThemeDB.fallback_font,at+Vector2(-82,54),"PONTE SUBMERSA" if game.puzzle_round==0 else "CÓDIGO DAS ÁGUAS",HORIZONTAL_ALIGNMENT_CENTER,180,14,Color("ffe4a6"))
 		if game.puzzle_round==2 and stage==1: third_marker(third_position())
 		if stage==2 and game.puzzle_round==2: learning_marker(game.learning_position(),"E08" if game.mirror_done else "E02")
 		if stage>=3 and game.puzzle_round<3: learning_marker(game.learning_position(),str(LearningData.PHASES[stage][game.puzzle_round]))
 		# As lembranças são objetos do mundo: não desaparecem ao trocar de desafio.
 		if stage==4 and game.puzzle_round!=1: FIELD_ART.paint(self,game,v(region.learning_sites[1]),"E15")
-		if stage==5 and game.puzzle_round>=1: FIELD_ART.pressure_gate(self,v(region.learning_sites[1])+Vector2(155,25),game.puzzle_round>=2)
+		if stage==5 and game.puzzle_round>=1: sprites.append({"kind":"pressure","pos":v(region.learning_sites[1])+Vector2(155,25)})
 		if stage==1 and game.farol_glow:
 			for r in [65,45,25]: draw_circle(third_position(),r,Color(0.95,0.76,0.3,0.12))
 			draw_circle(third_position(),9,Color("fff0b3"))
 		if stage==4 and not game.guardian_solved:
-			sprites.append({"kind":"guardian","pos":guardian_position()})
+			sprites.append({"kind":"guardian","pos":guardian_position()+Vector2(-14,36)})
 			for i in range(5): sprites.append({"kind":"tree","pos":guardian_position()+Vector2(105+i*34,0)})
 		for e in game.enemies:
-			if e.hp>0 and (not e.boss or game.boss_announced) and visible_area.grow(180 if e.kind=="dragon" else 0).has_point(e.pos): sprites.append({"kind":"enemy","pos":e.pos,"data":e})
+			if (e.hp>0 or (game.elapsed-float(e.get("defeat_at",-999.0))<0.85)) and (not e.boss or game.boss_announced) and visible_area.grow(180 if e.kind=="dragon" else 0).has_point(e.pos): sprites.append({"kind":"enemy","pos":e.pos,"data":e})
 		for ally in game.rescue:
-			sprites.append({"kind":"person","pos":ally.pos,"color":ally.color,"face":ally.face,"npc":true,"skin":ally.skin,"hair":ally.hair,"style":ally.style,"female":ally.female})
+			sprites.append({"kind":"person","pos":ally.pos,"color":ally.color,"face":ally.face,"npc":true,"skin":ally.skin,"hair":ally.hair,"style":ally.style,"female":ally.female,"team":ally.team,"moving":ally.get("moving",false)})
 			if game.final_mode==1 and ally.attack_fx>0.0:
 				var ap: Vector2=ally.pos
 				var face: Vector2=ally.face
 				draw_arc(ap+face*12.0,26.0,face.angle()-0.9,face.angle()+0.9,16,Color(1.0,0.90,0.72,float(ally.attack_fx)/0.22),3.0,true)
-	sprites.append({"kind":"person","pos":game.companion_pos,"color":game.team_color.darkened(0.35),"face":game.facing,"npc":true,"skin":3,"hair":1,"style":4 if not game.female else 2,"female":not game.female})
+	sprites.append({"kind":"person","pos":game.companion_pos,"color":game.team_color.darkened(0.35),"face":game.facing,"npc":true,"skin":3,"hair":1,"style":4 if not game.female else 2,"female":not game.female,"companion":true})
 	sprites.append({"kind":"person","pos":game.player_pos,"color":game.team_color,"face":game.facing,"npc":false,"skin":game.skin_index,"hair":game.hair_color,"style":game.hair_style,"female":game.female})
 	sprites.sort_custom(func(a: Dictionary,b: Dictionary) -> bool: return a.pos.y<b.pos.y)
 	for s in sprites:
 		match s.kind:
 			"tree": tree_sprite(s.pos)
-			"person": person(s.pos,s.color,s.face,s.npc,int(s.get("skin",1)),int(s.get("hair",0)),int(s.get("style",0)),bool(s.get("female",false)))
+			"person":
+				if not s.npc:
+					if game.team==0 and not game.female and game.illustrated_avatar:
+						art.hero(self,game,s.pos,s.face)
+					else:
+						art.actor(self,game,s.pos,s.face,game.avatar.id(game),game.moving,false)
+				elif s.get("companion",false):
+					art.actor(self,game,s.pos,game.party.eli.get("face",game.facing),"eli_f" if s.female else "eli",game.party.eli.get("moving",false) and game.state=="play" and not game.paused,true)
+				else:
+					var identity:String=["sheeps","bears","eagles","tigers"][int(s.team)]+("_f" if s.female else "")
+					art.actor(self,game,s.pos,s.face,identity,s.moving and game.state=="play" and not game.paused,true)
+			"gate": gate(s.pos)
+			"reference": draw_reference(s.item)
+			"pressure": FIELD_ART.pressure_gate(self,s.pos,game.puzzle_round>=2)
+			"sign": draw_texture_rect(art.texture("structure_sign"),Rect2(s.pos-Vector2(31,56),Vector2(62,62)),false)
+			"rock": draw_texture_rect(s.tex,Rect2(s.pos-Vector2(40,48),Vector2(80,80)),false)
 			"guardian": guardian(s.pos)
 			"enemy": monster(s.data)
+	for entry in labels:
+		var width:=ThemeDB.fallback_font.get_string_size(entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+		var origin:Vector2=entry[0]-Vector2(width/2,62)
+		draw_rect(Rect2(origin-Vector2(6,17),Vector2(width+12,23)),Color("241d19"))
+		draw_string(ThemeDB.fallback_font,origin,entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("ffedc7"))
 	Trail.collect(self)
 	if game.paper_clock>0.0:
 		var pos: Vector2=game.paper_pos+Vector2(0,0 if game.reduced else -sin(game.paper_clock*3.0)*4.0)
@@ -354,13 +437,42 @@ func _draw() -> void:
 	if game.attack_pending>0:
 		var a: float=game.attack_direction.angle()
 		draw_arc(game.player_pos,39,a-0.9,a+0.9,12,Color(0.9,0.83,0.6,0.55),2)
-	if game.attack_fx>0:
+	if game.attack_fx>0 and (game.graphics_quality==0 or game.reduced):
 		var angle: float=game.attack_direction.angle()
 		var alpha:=clampf(game.attack_fx/0.20,0,1)
 		for i in range(3): draw_arc(game.player_pos,43+i*4,angle-1.2+i*0.09,angle+1.2,24,Color(0.95,0.78,0.42,alpha*(0.25+i*0.22)),3+i)
 		for i in range(9):
 			var p: Vector2=game.player_pos+Vector2.from_angle(angle-1.1+i*0.27)*(48+(1-alpha)*16)
 			draw_circle(p,1.5,Color(1.0,0.92,0.65,alpha))
+	if game.graphics_quality>0 and not game.reduced:
+		if game.attack_fx>0:
+			var aim:Vector2=game.attack_direction
+			var age:=1-clampf(game.attack_fx/0.20,0,1)
+			var fx:Texture2D=art.texture("fx_heavy_slash" if game.combat.step==3 else "fx_slash")
+			if fx==null: fx=art.texture("fx_slash")
+			if fx!=null:
+				draw_set_transform(game.player_pos+aim*39,aim.angle())
+				draw_texture_rect_region(fx,Rect2(-46,-46,92,92),Rect2(mini(5,int(age*6))*128,0,128,128),Color(1,1,1,0.82))
+				draw_set_transform(Vector2.ZERO)
+		if game.pickup_time>0 and game.pickup_icon in ["medicine","note"]:
+			draw_animation("fx_heal",game.player_pos,75,1.0-game.pickup_time/0.42,0.52)
+		if game.dash_time>0:
+			draw_animation("fx_dust",game.player_pos-game.facing*22,65,1.0-game.dash_time/0.15,0.55)
+		if stage>0 and not game.transition:
+			for h in game.combat.hits:
+				draw_animation("fx_impact",h.pos,54,1.0-h.time/0.7,0.9)
+			if game.combat.burst>0:
+				draw_animation("fx_shockwave",game.player_pos,240,1.0-game.combat.burst/0.65,0.55)
+		if stage==5 and game.final_mode==2:
+			draw_animation("fx_prayer",prayer_position(),180,fmod(game.elapsed,1.0),0.48)
+	if stage>0 and not game.transition:
+		for h in game.combat.hits:
+			var t:float=h.time/0.7
+			draw_string(ThemeDB.fallback_font,h.pos+Vector2(-9,-35-(1-t)*22),str(h.value),HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color(1,0.83,0.45,t))
+		if game.combat.burst>0:
+			var t:float=game.combat.burst/0.65
+			draw_circle(game.player_pos,145,Color(1,0.85,0.43,0.12*t))
+			draw_arc(game.player_pos,145*(1-t)+20,0,TAU,64,Color(1,0.9,0.5,t),4,true)
 	if game.hint_timer>0: draw_arc(game.player_pos,30,0,TAU,32,Color(0.75,0.65,0.45,0.5),2)
 	if not game.transition and game.boss_announced:
 		pass
@@ -383,7 +495,17 @@ func _draw() -> void:
 		for i in range(10):
 			var offset:=Vector2.from_angle(float(i)*TAU/10.0)*(8.0+(1.0-life)*30.0)+Vector2(0,-(1.0-life)*18.0)
 			draw_circle(origin+offset,2.0,Color(1.0,0.9,0.65,life))
+	if game.graphics_quality>=2 and not game.reduced:
+		for i in range(22):
+			var pt:=center+Vector2(fposmod(i*149.0+game.elapsed*(4 if stage==4 else 2),1000.0)-500.0,fposmod(i*87.0-game.elapsed*(13 if stage==4 else 3),550.0)-275.0)
+			draw_circle(pt,1.0+float(i%3)*0.3,Color(1,0.63,0.29,0.45) if stage==4 else Color(0.82,0.92,0.72,0.25))
 	if debug: draw_debug(visible_area)
+
+func draw_animation(name:String,p:Vector2,s:float,age:float,alpha:float=1.0)->void:
+	var tex:Texture2D=art.texture(name)
+	if tex==null:return
+	var frame:=clampi(int(age*6),0,5)
+	draw_texture_rect_region(tex,Rect2(p-Vector2.ONE*s/2,Vector2.ONE*s),Rect2(frame*128,0,128,128),Color(1,1,1,alpha))
 
 func draw_debug(area: Rect2) -> void:
 	refresh_navigation()
@@ -402,7 +524,7 @@ func draw_river(rect: Rect2, vertical: bool) -> void:
 	if game.graphics_quality>0:
 		var visible: Rect2=Rect2(game.camera.get_screen_center_position()-Vector2(640,420),Vector2(1280,840)).intersection(rect)
 		if visible.has_area(): draw_texture_rect(HD_WATER,visible,true,Color(0.65,0.82,0.95,0.8))
-	var t: float=game.elapsed
+	var t: float=0.0 if game.reduced else game.elapsed
 	for i in range(40 if game.graphics_quality==0 else (100 if game.graphics_quality==1 else 160)):
 		var x:=fposmod(float(i*113)+(0 if vertical else t*23),rect.size.x)
 		var y:=fposmod(float(i*47)+(t*26 if vertical else 0),rect.size.y)
@@ -434,6 +556,8 @@ func draw_reflection_pond() -> void:
 		var pos:=center+Vector2(-65+i*21,19+sin(t*1.8+i)*2)
 		if absf(pos.x-center.x)>53: pos.y=center.y+12
 		draw_line(pos,pos+Vector2(10,0),Color(0.36,0.63,0.69,0.30),1.5)
+	if game.graphics_quality>=2 and not game.reduced:
+		draw_animation("fx_ripple",center,82,fmod(game.elapsed*0.55,1.0),0.24)
 	if game.puzzle_round not in [0,1,2]: return
 	var points: Array=[]
 	for at in pond.symbols: points.append(v(at))
@@ -455,31 +579,17 @@ func draw_bridge(water: Rect2, locked_bridge: bool) -> void:
 	var y: float=region.bridge_y
 	var x0:=water.position.x-28
 	var length:=water.size.x+56
-	draw_rect(Rect2(x0,y-50,length,100),Color("322b2a"))
-	for i in range(ceili(length/14)):
-		var x:=x0+i*14
-		draw_rect(Rect2(x,y-42,minf(12,x0+length-x),84),Color("8f6e4e").darkened(float(i%3)*0.07))
-	for edge in [y-50,y+45]:
-		draw_rect(Rect2(x0,edge,length,6),Color("b18d66"))
-		for i in range(6): draw_rect(Rect2(x0+i*length/6,edge-12,8,20),Color("4a3c34"))
+	var bridge_art:Texture2D=art.texture("structure_bridge")
+	if bridge_art!=null:
+		draw_texture_rect(bridge_art,Rect2(x0,y-72,length,144),false)
 	if locked_bridge and not game.gate_open:
 		draw_rect(Rect2(water.position.x-12,y-45,12,90),Color("6b4940"))
 		draw_line(Vector2(water.position.x-20,y-40),Vector2(water.position.x+8,y+40),Color("aa7260"),5)
 
 func draw_garden() -> void:
 	# Casa cenográfica: a colisão impede entrar na área da fachada.
-	draw_rect(Rect2(1300,100,420,242),Color("27262e"))
-	draw_rect(Rect2(1320,168,380,172),Color("67616a"))
-	for y in range(176,335,13): draw_line(Vector2(1320,y),Vector2(1700,y),Color("45434d"),2)
-	draw_colored_polygon(PackedVector2Array([Vector2(1285,170),Vector2(1510,55),Vector2(1740,170)]),Color("24242e"))
-	for i in range(12): draw_line(Vector2(1320+i*32,164),Vector2(1510,61),Color("35333d"),2)
-	for x in [1380,1600]:
-		draw_rect(Rect2(x,204,56,66),Color("15141d"))
-		draw_rect(Rect2(x,204,56,66),Color("8a7b80"),false,3)
-		draw_line(Vector2(x+28,204),Vector2(x+28,270),Color("554c56"),3)
-		draw_line(Vector2(x,237),Vector2(x+56,237),Color("554c56"),3)
-	draw_rect(Rect2(1475,237,70,103),Color("25212a"))
-	draw_rect(Rect2(1450,334,120,15),Color("777078"))
+	var cottage:Texture2D=art.texture("structure_cottage")
+	if cottage!=null: draw_texture_rect(cottage,Rect2(1275,44,470,307),false)
 	for i in range(10):
 		var x:=1310+i*42
 		for y in [363,705]:
@@ -498,83 +608,28 @@ func draw_garden() -> void:
 func tree_sprite(p: Vector2) -> void:
 	p = p.floor()
 	draw_ellipse_shadow(p+Vector2(0,18), 29, 11)
-	if game.graphics_quality>0:
-		draw_texture_rect(HD_TREE_RED if game.stage==4 else HD_TREE,Rect2(p+Vector2(-47,-76),Vector2(94,100)),false)
-		return
-	draw_rect(Rect2(p+Vector2(-7,-10),Vector2(14,36)), Color("423d3c"))
-	draw_rect(Rect2(p+Vector2(-4,-4),Vector2(4,26)), Color("59504a"))
-	var shape := PackedVector2Array([p+Vector2(-33,4),p+Vector2(-38,-17),p+Vector2(-24,-39),p+Vector2(-8,-56),p+Vector2(13,-54),p+Vector2(34,-33),p+Vector2(39,-9),p+Vector2(23,8)])
-	draw_colored_polygon(shape, (Color("49202a") if game.stage==4 else Color("142629")))
-	draw_colored_polygon(PackedVector2Array([p+Vector2(-27,-15),p+Vector2(-11,-48),p+Vector2(11,-45),p+Vector2(27,-24),p+Vector2(9,-12)]), (Color("71313b") if game.stage==4 else Color("23383a")))
-	draw_rect(Rect2(p+Vector2(-24,-25),Vector2(12,5)),Color(0.52,0.55,0.46,0.10))
-	draw_rect(Rect2(p+Vector2(8,-33),Vector2(15,4)),Color(0.48,0.50,0.43,0.10))
-	draw_rect(Rect2(p+Vector2(-12,-34),Vector2(8,4)),(Color("9a4950") if game.stage==4 else Color("30484a")))
+	var alpha:=0.45 if p.distance_to(game.player_pos)<76 and p.y>game.player_pos.y else 1.0
+	var tint:=Color(1,1,1,alpha)
+	var names: Array=[["prop_oak_general","prop_pine_general"],["pine","oak"],["prop_pine_general","prop_oak_general"],["prop_copper_tree","prop_oak_general"],["prop_burnt_tree","prop_copper_tree"],["prop_garden_tree","prop_oak_general"]][game.stage]
+	var chosen:String=names[abs(int(p.x*0.13+p.y*0.17))%2]
+	var tex:Texture2D=art.texture(chosen)
+	if tex==null: tex=HD_TREE_RED if game.stage==4 else HD_TREE
+	draw_texture_rect(tex,Rect2(p+Vector2(-66,-106),Vector2(132,132)),false,tint)
 
 func draw_ellipse_shadow(p: Vector2, w: float, h: float) -> void:
 	draw_set_transform(p, 0, Vector2(w,h))
 	draw_circle(Vector2.ZERO, 1, Color(0.03,0.04,0.07,0.53))
 	draw_set_transform(Vector2.ZERO)
 
-func person(p: Vector2, color: Color, direction: Vector2, npc: bool, skin_id: int=1, hair_id: int=0, hair_style: int=0, feminine: bool=false) -> void:
-	p = p.floor()
-	var walk := 0.0
-	if (not npc and game.moving) or (npc and p.distance_to(game.player_pos)>52 and p.distance_to(game.companion_pos)<3):
-		walk = roundf(3.0*sin(game.elapsed*12.0)) if not game.reduced else 0.0
-	draw_ellipse_shadow(p+Vector2(0,13),13,5)
-	p.y-=roundf(absf(walk)*0.55)
-	draw_rect(Rect2(p+Vector2(-9,4),Vector2(7,13+walk)),Color("242431"))
-	draw_rect(Rect2(p+Vector2(2,4),Vector2(7,13-walk)),Color("242431"))
-	var skin:=Color(game.SKINS[skin_id])
-	var hair:=Color(game.HAIRS[hair_id])
-	if hair_style>=4 or feminine:
-		draw_rect(Rect2(p+Vector2(-11,-25),Vector2(22,23 if hair_style==4 else 17)),hair)
-	draw_rect(Rect2(p+Vector2(-12,-10),Vector2(24,18)),color.darkened(0.45))
-	draw_rect(Rect2(p+Vector2(-8,-10),Vector2(16,14)),color)
-	var badge_team: int=game.team
-	for i in range(4):
-		if color==Teams.DATA[i].color: badge_team=i
-	Emblems.paint(self,p+Vector2(0,-3),badge_team,0.58)
-	draw_rect(Rect2(p+Vector2(-9,-26),Vector2(18,17)),skin)
-	draw_rect(Rect2(p+Vector2(-11,-28),Vector2(22,7)),hair)
-	if hair_style==1: draw_rect(Rect2(p+Vector2(-11,-25),Vector2(5,10)),hair)
-	if hair_style==2 or hair_style==3:
-		for j in range(5): draw_circle(p+Vector2(-9+j*4.5,-28+(j%2)*2),4 if hair_style==3 else 3,hair)
-	if hair_style==5: draw_circle(p+Vector2(9,-30),5,hair)
-	if feminine: draw_rect(Rect2(p+Vector2(-8,-9),Vector2(16,2)),color.lightened(0.15))
-	var eye_x := 3.0 if direction.x >= 0 else -5.0
-	draw_rect(Rect2(p+Vector2(eye_x,-20),Vector2(3,3)),Color("24212b"))
-	if game.graphics_quality>0:
-		draw_texture_rect(HD_GEAR,Rect2(p+Vector2(-16,-25),Vector2(32,44)),false)
-		for i in range(4): draw_line(p+Vector2(-7+i*4,-26),p+Vector2(-6+i*4,-24),hair.lightened(0.22),1)
-	if not npc:
-		draw_rect(Rect2(p+Vector2(11,-1),Vector2(5,16)),Color("d4c1a0"))
-		draw_rect(Rect2(p+Vector2(7,3),Vector2(12,3)),Color("8d7859"))
-	else:
-		draw_rect(Rect2(p+Vector2(-17,2),Vector2(6,9)),Color("d4b77d"))
-
 func guardian(p: Vector2) -> void:
 	draw_ellipse_shadow(p+Vector2(0,15),21,7)
-	draw_colored_polygon(PackedVector2Array([p+Vector2(-16,20),p+Vector2(-10,-17),p+Vector2(10,-17),p+Vector2(18,20)]),Color("28252d"))
-	draw_circle(p+Vector2(0,-20),14,Color("222128"))
-	draw_rect(Rect2(p+Vector2(-7,-23),Vector2(14,9)),Color("12151d"))
-	draw_rect(Rect2(p+Vector2(-6,-20),Vector2(3,2)),Color("ddd3aa"))
-	draw_rect(Rect2(p+Vector2(3,-20),Vector2(3,2)),Color("ddd3aa"))
+	draw_texture_rect(art.texture("guardian"),Rect2(p-Vector2(42,62),Vector2(84,84)),false)
 
 func gate(p: Vector2) -> void:
 	var gap:=52.0 if prologue else 65.0
-	var x:=p.x
-	var y:=p.y
-	for side in [-1,1]:
-		for i in range(3):
-			var yy: float=y+float(side)*(gap+16+i*30)
-			draw_rect(Rect2(x-15,yy-14,30,29),Color("34343e"))
-			draw_rect(Rect2(x-12,yy-11,24,6),Color("56515b"))
-		var post: float=y+float(side)*(gap+13)
-		draw_rect(Rect2(x-25,post-17,50,34),Color("777078"))
-		draw_circle(Vector2(x,post),8,Color("d1aa70") if game.gate_open else Color("594555"))
-	if not game.gate_open:
-		draw_rect(Rect2(x-12,y-gap,24,gap*2),Color("463941"))
-		for i in range(0,int(gap*2),14): draw_rect(Rect2(x-10,y-gap+i,20,4),Color("85706b"))
+	var gate_art:Texture2D=art.texture(("structure_wood_" if game.stage<=1 else "structure_stone_")+("open" if game.gate_open else "closed"))
+	if gate_art!=null:
+		draw_texture_rect(gate_art,Rect2(p-Vector2(83,gap+72),Vector2(166,(gap+72)*2)),false)
 
 func third_marker(p: Vector2) -> void:
 	draw_circle(p,42,Color(0.75,0.55,0.26,0.16))
@@ -599,11 +654,18 @@ func rune(p: Vector2, index: int, lit: bool) -> void:
 func monster(e: Dictionary) -> void:
 	if e.kind=="dragon":
 		Dragon.draw_attack(self,e)
-		Dragon.draw_body(self,e,0.0 if game.reduced else game.elapsed,game.final_mode==2,game.prayer_progress,game.dragon_reveal)
+		if game.graphics_quality>0 and not game.reduced and e.attack_kind=="breath" and e.impact>0:
+			var v:Vector2=e.get("attack_dir",e.face)
+			draw_animation("fx_emerald",e.pos+v*108,118,1-clampf(float(e.impact)/0.26,0,1),0.8)
+		if not art.beast(self,game,e,5):
+			Dragon.draw_body(self,e,0.0 if game.reduced else game.elapsed,game.final_mode==2,game.prayer_progress,game.dragon_reveal)
 		return
 	if e.boss:
 		Predators.draw_attack(self,e)
-		Predators.draw_body(self,e,game.stage,0.0 if game.reduced else game.elapsed)
+		if game.graphics_quality>0 and not game.reduced and e.impact>0:
+			var name_fx:String="fx_gust" if e.attack_kind=="gust" else ("fx_shockwave" if e.attack_kind in ["slam","howl"] else "fx_impact")
+			draw_animation(name_fx,e.target if e.attack_kind in ["gust","dive","pounce"] else e.pos,130,1-clampf(float(e.impact)/0.25,0,1),0.75)
+		if not art.beast(self,game,e,int(e.get("species",game.stage))): Predators.draw_body(self,e,game.stage,0.0 if game.reduced else game.elapsed)
 		return
 	var p: Vector2 = e.pos.floor()
 	if e.windup>0:
@@ -617,7 +679,13 @@ func monster(e: Dictionary) -> void:
 			draw_line(p,endpoint,Color(0.9,0.3,0.2,0.25),42)
 			draw_line(p,endpoint,warning,3)
 		else: draw_arc(p,100 if e.attack_kind=="sweep" else 52,0,TAU,32,warning,3)
-	Predators.draw_body(self,e,int(e.get("species",game.stage)),0.0 if game.reduced else game.elapsed)
+	if game.graphics_quality>0 and not game.reduced and e.attack_kind=="ranged" and e.recover>0.3:
+		draw_animation("fx_projectile",p.lerp(e.target,clampf(1.0-e.recover/0.55,0,1)),54,clampf(1.0-e.recover/0.55,0,1),0.8)
+	if art.beast(self,game,e,int(e.get("species",game.stage))):
+		if e.hp<=0 and not game.reduced:
+			draw_animation("fx_dissolve",e.pos,84,(game.elapsed-float(e.get("defeat_at",game.elapsed)))/0.85,0.80)
+		return
+	if e.hp>0: Predators.draw_body(self,e,int(e.get("species",game.stage)),0.0 if game.reduced else game.elapsed)
 
 func make_transition() -> Dictionary:
 	var data: Array=JSON.parse_string(FileAccess.get_file_as_string("res://maps/transitions.json"))

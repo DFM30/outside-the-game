@@ -1,5 +1,5 @@
 extends RefCounted
-## Identidade provisória: cores, nomes e companheiros fictícios.
+## Equipes do acampamento e cores dos uniformes.
 const DATA = [
 	{"name": "Sheeps", "animal": "Ovelha", "color": Color("9d65d1"), "companion": "Eli"},
 	{"name": "Bears", "animal": "Urso-pardo", "color": Color("345b96"), "companion": "Eli"},

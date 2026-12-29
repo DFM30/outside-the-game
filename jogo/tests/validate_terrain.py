@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 regions=json.loads((root/'maps/regions.json').read_text())
 transitions=json.loads((root/'maps/transitions.json').read_text())
 world=(root/'scripts/world.gd').read_text()
-assert 'draw_texture_rect(terrain_texture,Rect2(Vector2.ZERO,size),false,trail)' in world
+assert 'draw_texture_rect(terrain_texture,Rect2(Vector2.ZERO,size),false,trail.lerp(' in world
 assert 'organic_clearing' not in world and 'trail.darkened(0.23)' not in world and 'hd_path_cells' not in world
 assert 'key += "_revealed"' in world and 'draw_texture_rect(ISLAND_TERRAIN' in world
 assert 'outside_beta214_checkpoint.cfg' in (root/'scripts/main.gd').read_text()

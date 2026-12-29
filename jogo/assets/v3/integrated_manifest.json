@@ -1,0 +1,150 @@
+{
+  "state_bears": {
+    "width": 768,
+    "height": 128
+  },
+  "state_eagles": {
+    "width": 768,
+    "height": 128
+  },
+  "state_tigers": {
+    "width": 768,
+    "height": 128
+  },
+  "state_eli": {
+    "width": 768,
+    "height": 128
+  },
+  "state_bruno": {
+    "width": 768,
+    "height": 128
+  },
+  "state_sheeps_f": {
+    "width": 768,
+    "height": 128
+  },
+  "state_bears_f": {
+    "width": 768,
+    "height": 128
+  },
+  "state_eagles_f": {
+    "width": 768,
+    "height": 128
+  },
+  "state_tigers_f": {
+    "width": 768,
+    "height": 128
+  },
+  "state_eli_f": {
+    "width": 768,
+    "height": 128
+  },
+  "minion_wolf": {
+    "width": 512,
+    "height": 128
+  },
+  "minion_polar": {
+    "width": 512,
+    "height": 128
+  },
+  "minion_harpy": {
+    "width": 512,
+    "height": 128
+  },
+  "minion_sabre": {
+    "width": 512,
+    "height": 128
+  },
+  "minion_dragon": {
+    "width": 512,
+    "height": 128
+  },
+  "special_polar": {
+    "width": 640,
+    "height": 128
+  },
+  "special_harpy": {
+    "width": 640,
+    "height": 128
+  },
+  "special_sabre": {
+    "width": 640,
+    "height": 128
+  },
+  "special_dragon": {
+    "width": 640,
+    "height": 128
+  },
+  "structure_wood_closed": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_wood_open": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_bridge": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_cottage": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_stone_closed": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_stone_open": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_sign": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_milestone": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_logs": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_mossrock": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_icerock": {
+    "width": 128,
+    "height": 128
+  },
+  "structure_emberrock": {
+    "width": 128,
+    "height": 128
+  },
+  "fx_heavy_slash": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_gust": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_projectile": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_heal": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_dissolve": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_ripple": {
+    "width": 768,
+    "height": 128
+  }
+}

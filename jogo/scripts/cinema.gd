@@ -1,4 +1,5 @@
 extends Control
+const Catalog=preload("res://scripts/art_catalog.gd")
 ## Cutscenes originais em 2D, desenhadas em camadas e sincronizadas aos diálogos.
 var game
 const Teams = preload("res://scripts/teams.gd")
@@ -69,40 +70,36 @@ func _draw() -> void:
 		if game.dialogue_index>=3:
 			var t: float=smoothstep(0.0,1.0,clampf(bruno_clock/BRUNO_DURATION,0.0,1.0))
 			var p: Vector2=bruno_position()
-			figure(p,Color("d8b06d"),0.65+t,false,9,not bruno_arrived(),false)
+			var tex:Texture2D=Catalog.get_texture("v3","hero_bruno")
+			if tex!=null:
+				var size:float=66*(0.65+t)
+				draw_set_transform(p,0,Vector2(-1,1))
+				draw_texture_rect_region(tex,Rect2(-size/2,-size*0.78,size,size),Rect2(128*(4+(1 if not bruno_arrived() and int(clock*9)%2 else 0)),0,128,128))
+				draw_set_transform(Vector2.ZERO)
+			else: figure(p,Color("d8b06d"),0.65+t,false,9,not bruno_arrived(),false)
 			draw_string(ThemeDB.fallback_font,p+Vector2(-22,-60*t-20),"BRUNO",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("f4d6b3"))
 	else:
 		var pan:=0.0 if game.reduced else sin(clock*0.24)*13
 		for i in range(8):
 			var col: Color=Teams.DATA[int(i/2.0)].color
 			figure(Vector2(175+i*56+pan,310+(i%2)*12),col,1.55,false,i%2 if int(i/2.0)==game.team else i+2)
-		draw_rect(Rect2(690,132,18,205),Color("554644"))
-		draw_rect(Rect2(875,132,18,205),Color("554644"))
-		draw_rect(Rect2(680,124,223,19),Color("65534a"))
-		for i in range(9): draw_rect(Rect2(711+i*18,146,7,175),Color("38373c"))
-		for x in [700,884]:
-			draw_circle(Vector2(x,171),23,Color(0.9,0.62,0.25,0.15))
-			draw_circle(Vector2(x,171),7,Color("e1b87b"))
+		draw_texture_rect(Catalog.get_texture("v3","structure_wood_closed"),Rect2(661,85,268,268),false)
+		draw_texture_rect(Catalog.get_texture("v3","guardian"),Rect2(632,217,123,123),false)
 		draw_string(ThemeDB.fallback_font,Vector2(32,82),"A NOITE DO ENIGMA",HORIZONTAL_ALIGNMENT_LEFT,-1,30,Color("e8d8bf"))
 	draw_rect(Rect2(0,0,960,30),Color("0d1015"))
 	draw_rect(Rect2(0,335,960,205),Color("0d1015"))
-	draw_string(ThemeDB.fallback_font,Vector2(32,21),"OUTSIDE • "+("O AMANHECER" if ending else "PRÓLOGO"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("d5c7bf"))
+	draw_string(ThemeDB.fallback_font,Vector2(32,21),"OUTSIDE / "+("O AMANHECER" if ending else "PRÓLOGO"),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("d5c7bf"))
 
-func figure(p: Vector2, c: Color, scale_value: float, back: bool, identity: int=9, running: bool=false, show_badge: bool=true) -> void:
-	draw_set_transform(p,0,Vector2.ONE*scale_value)
-	var swing:=roundf(sin(clock*15)*3) if running and not game.reduced else 0.0
-	draw_rect(Rect2(-8,-3,6,14+swing),Color("272a30"))
-	draw_rect(Rect2(2,-3,6,14-swing),Color("272a30"))
-	draw_rect(Rect2(-11,-18,22,19),c.darkened(0.25))
-	draw_rect(Rect2(-8,-17,16,16),c)
-	var badge_team: int=game.team
-	for i in range(4):
-		if c==Teams.DATA[i].color: badge_team=i
-	if show_badge: preload("res://scripts/emblems.gd").paint(self,Vector2(0,-9),badge_team,0.65)
-	var skin:=Color(game.SKINS[game.skin_index if identity==0 else (3 if identity==1 else identity%6)])
-	var hair:=Color(game.HAIRS[game.hair_color if identity==0 else identity%5])
-	var long_hair: bool= (game.female or game.hair_style>=4) if identity==0 else (not game.female if identity==1 else identity%2==1)
-	if long_hair: draw_rect(Rect2(-9,-31,18,23),hair)
-	draw_rect(Rect2(-7,-31,14,13),skin)
-	draw_rect(Rect2(-8,-32,16,8 if not back else 14),hair)
-	draw_set_transform(Vector2.ZERO)
+func figure(p: Vector2, c: Color, scale_value: float, back: bool, identity: int=9, running: bool=false, _show_badge: bool=true) -> void:
+	if game!=null:
+		var team_index:int=game.team
+		for i in range(4):
+			if c==Teams.DATA[i].color: team_index=i
+		var is_f:bool=game.female if identity==0 else (not game.female if identity==1 else identity%2==1)
+		var name:String=(["sheeps","bears","eagles","tigers"][team_index] if identity!=1 else "eli")+("_f" if is_f else "")
+		var tex:Texture2D=game.avatar.atlas(game) if identity==0 else Catalog.get_texture("v3","hero_"+name)
+		if tex!=null:
+			var extent:=60*scale_value
+			var frame: int=(2 if back else 0)+(1 if running and int(clock*9)%2 else 0)
+			draw_texture_rect_region(tex,Rect2(p.x-extent/2,p.y-extent*0.8,extent,extent),Rect2(frame*128,0,128,128))
+			return

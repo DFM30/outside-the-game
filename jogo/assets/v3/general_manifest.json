@@ -1,0 +1,338 @@
+{
+  "hero_bears": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_eagles": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_tigers": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_eli": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_bruno": {
+    "width": 768,
+    "height": 128
+  },
+  "boss_polar": {
+    "width": 640,
+    "height": 128
+  },
+  "boss_harpy": {
+    "width": 640,
+    "height": 128
+  },
+  "boss_sabre": {
+    "width": 640,
+    "height": 128
+  },
+  "boss_dragon": {
+    "width": 640,
+    "height": 128
+  },
+  "ground_camp": {
+    "width": 1024,
+    "height": 1024
+  },
+  "ground_forest_general": {
+    "width": 1024,
+    "height": 1024
+  },
+  "ground_water_shore": {
+    "width": 1024,
+    "height": 1024
+  },
+  "ground_ruins_general": {
+    "width": 1024,
+    "height": 1024
+  },
+  "ground_ember_general": {
+    "width": 1024,
+    "height": 1024
+  },
+  "ground_garden_general": {
+    "width": 1024,
+    "height": 1024
+  },
+  "prop_tent": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_torch": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_chest_prop": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_logs": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_pine_general": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_oak_general": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_rocks_general": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_fern_general": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_copper_tree": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_pillar": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_ruin_arch": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_wall": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_burnt_tree": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_garden_tree": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_garden_arch": {
+    "width": 128,
+    "height": 128
+  },
+  "prop_flowers": {
+    "width": 128,
+    "height": 128
+  },
+  "item_chest_closed": {
+    "width": 128,
+    "height": 128
+  },
+  "item_chest_open": {
+    "width": 128,
+    "height": 128
+  },
+  "item_vase_tall": {
+    "width": 128,
+    "height": 128
+  },
+  "item_vase_short": {
+    "width": 128,
+    "height": 128
+  },
+  "item_candle_on": {
+    "width": 128,
+    "height": 128
+  },
+  "item_candle_off": {
+    "width": 128,
+    "height": 128
+  },
+  "item_lantern": {
+    "width": 128,
+    "height": 128
+  },
+  "item_bible": {
+    "width": 128,
+    "height": 128
+  },
+  "item_battery": {
+    "width": 128,
+    "height": 128
+  },
+  "item_medicine": {
+    "width": 128,
+    "height": 128
+  },
+  "item_beard": {
+    "width": 128,
+    "height": 128
+  },
+  "item_bird": {
+    "width": 128,
+    "height": 128
+  },
+  "item_delight": {
+    "width": 128,
+    "height": 128
+  },
+  "item_page0": {
+    "width": 128,
+    "height": 128
+  },
+  "item_page1": {
+    "width": 128,
+    "height": 128
+  },
+  "item_page2": {
+    "width": 128,
+    "height": 128
+  },
+  "item_book": {
+    "width": 128,
+    "height": 128
+  },
+  "item_statue": {
+    "width": 128,
+    "height": 128
+  },
+  "item_note": {
+    "width": 128,
+    "height": 128
+  },
+  "item_crown": {
+    "width": 128,
+    "height": 128
+  },
+  "action_bears": {
+    "width": 768,
+    "height": 128
+  },
+  "action_eagles": {
+    "width": 768,
+    "height": 128
+  },
+  "action_tigers": {
+    "width": 768,
+    "height": 128
+  },
+  "action_eli": {
+    "width": 768,
+    "height": 128
+  },
+  "action_bruno": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_sheeps_f": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_bears_f": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_eagles_f": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_tigers_f": {
+    "width": 768,
+    "height": 128
+  },
+  "hero_eli_f": {
+    "width": 768,
+    "height": 128
+  },
+  "action_sheeps_f": {
+    "width": 768,
+    "height": 128
+  },
+  "action_bears_f": {
+    "width": 768,
+    "height": 128
+  },
+  "action_eagles_f": {
+    "width": 768,
+    "height": 128
+  },
+  "action_tigers_f": {
+    "width": 768,
+    "height": 128
+  },
+  "action_eli_f": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_slash": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_impact": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_dust": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_shockwave": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_emerald": {
+    "width": 768,
+    "height": 128
+  },
+  "fx_prayer": {
+    "width": 768,
+    "height": 128
+  },
+  "ui_book": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_map": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_backpack": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_lantern": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_attack": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_dash": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_interact": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_radiance": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_health": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_compass": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_pause": {
+    "width": 128,
+    "height": 128
+  },
+  "ui_settings": {
+    "width": 128,
+    "height": 128
+  }
+}

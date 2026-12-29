@@ -71,13 +71,14 @@ func run() -> void:
 	game.show_inventory()
 	game.open_map()
 	game.close_inventory()
+	check(game.has_book,"Entrega do livro")
 	game.show_learning("DIARY")
 	game.close_learning()
 	for phase in range(1,6):
 		check(game.stage==phase and game.state=="play","Entrada %d" % phase)
 		print("Fase ",phase)
 		if phase<=2:
-			for n in [0,1]:
+			for n in ([0,1] if phase==1 else []):
 				var pts=game.world.puzzle_positions()
 				for j in game.Puzzles.sequence(phase,n).order: visit(pts[j])
 				drain()
@@ -87,6 +88,16 @@ func run() -> void:
 				game.third_option(1)
 				game.confirm_third()
 			else:
+				visit(game.learning_position())
+				var water=board()
+				for j in [1,0,2,1]: water.cross(water.step,j)
+				visit(game.learning_position())
+				water=board()
+				check(water.lamps[0].text=="?","Senha oculta")
+				for digit in game.water_code: water.digit(digit)
+				water.submit()
+				await create_timer(1.0).timeout
+				check(game.learning_words.has("E01"),"Senha")
 				visit(game.learning_position())
 				var b=board()
 				for i in range(4):

@@ -1,3 +1,22 @@
+# Outside The Game / O Enigma / BETA 2.7.0 — Prévia
+
+Teste do piloto Fase I: docs/TESTES_PILOTO_270.txt. Consulte docs/PILOTO_270.md para as limitações.
+Abra project.godot no Godot. O projeto declara 4.3. A execução automatizada foi feita no 4.8, sem janela. O pacote PCK avulso é para Godot 4.8.
+
+O Guardião entrega o Livro no fim do tutorial. Use L ou Mochila / Livro. Os 12 papéis são registrados automaticamente, inclusive as duas ocorrências da mesma palavra. A aba de pistas e descobertas abre dentro do Livro.
+
+Na fase II, aproxime-se das ruínas e use E ou Ação. Atravesse a ponte pelo reflexo, depois deduza os quatro algarismos distintos consultando o histórico de tentativas. Depois vêm o Espelho da Verdade e Luz e Sombra. Os dois primeiros desafios juntos rendem um papel. A fase I conserva as inscrições. O prólogo e as transições conservam a extensão original.
+
+A trilha original tem sete temas em loop, com transições de 1,6 s, aceleração nos confrontos e alívio na oração final.
+
+A senha varia por jornada. O jogo informa a posição de cada dígito. As respostas de texto aceitam acentos, algumas variantes e pequenos erros. Termos curtos seguem uma lista mais restrita para reduzir falsos positivos.
+
+Os mapas I a V têm trechos de exploração encurtados horizontalmente em 15%, mantendo a largura das arenas finais. As trilhas passam de 136 para 256 unidades de largura e se abrem em novas clareiras. Um checkpoint anterior é reposicionado ao carregar. O desenho do percurso antigo é descartado para acompanhar a nova geometria.
+
+Teste reproduzível em Linux com Godot, Python, Pillow, NumPy e SciPy via bash tools/check.sh. O teste de campanha usa posicionamento direto e combate acelerado. Sem validação visual no motor, teste físico ou compilação nativa de Windows e Android.
+
+## Histórico de versões anteriores
+
 # Supervisão • BETA 2.5.0
 
 **NÃO PRONTO para distribuição final.** Foram executados sete testes GDScript e oito verificadores Python em Linux. A execução headless utilizou Godot 4.8. O projeto ainda requer homologação no 4.3, teste visual e teste de dispositivos.

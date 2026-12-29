@@ -91,7 +91,7 @@ for q in route:
     p=q
 assert p==(3,0)
 main=(root/'scripts/main.gd').read_text();ui=(root/'scripts/learning_panel.gd').read_text();world=(root/'scripts/world.gd').read_text();puzzles=(root/'scripts/puzzles.gd').read_text()
-assert 'const MINION_DAMAGE := 0.50' in main and 'const MINION_SPEED := 0.85' in main and 'const MINION_CAP := 5' in main and 'const MINION_INITIAL := 3' in main
+assert 'const MINION_DAMAGE := 0.50' in main and 'const MINION_SPEED := 0.85' in main and 'const MINION_CAP := 7' in main and 'const MINION_INITIAL := 4' in main
 assert 'damage*MINION_DAMAGE' in main and 'velocity*MINION_SPEED' in main and '12.0*MINION_SPEED' in main
 assert 'puzzle_safe(player_pos)' in main and 'puzzle_safe(p)' in main
 assert 'DATA[1][round_index]' in puzzles and 'original.order.reverse()' in puzzles and 'WATER3' not in main and 'WATER3' not in world

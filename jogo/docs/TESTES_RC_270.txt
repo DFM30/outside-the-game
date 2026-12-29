@@ -1,0 +1,485 @@
+OUTSIDE THE GAME / O ENIGMA / BETA 2.7.0-RC1
+RELATÓRIO DE VALIDAÇÃO INTEGRADA / 28-12-2026
+
+AMBIENTE: Godot 4.8.stable, Linux, headless. Projeto declara 4.3.
+RESULTADO: 18 suítes aprovadas (10 GDScript, 8 Python); tools/check.sh saiu com código 0.
+PCK: exportação código 0; execução headless por 120 quadros, código 0.
+Fonte: arquivos e recursos completos, edição local em branch beta-2.7-integrada.
+Sem publicação no GitHub neste lote, para não expor material de organização.
+
+MATRIZ DE ACEITE
+APROVADO (AUTOMATIZADO) / início, tutorial, fases, chefes, oração, cela e epílogo, por ações simuladas; a jornada total usa posicionamento direto e dano acelerado.
+APROVADO (AUTOMATIZADO) / rotas a bônus de todas as fases com deslocamento e colisões reais. Não testa a caminhada contínua de todo o jogo.
+APROVADO (AUTOMATIZADO/ESTÁTICO) / condições dos enigmas, Morse, coleta, memória e Livro; leitura e dificuldade humanas ainda não avaliadas.
+APROVADO (AUTOMATIZADO) / migração de save legado, backup, retorno da Fase IV, dragão, marcos e checkpoint antes de chefe, isolamento do modo organizador.
+APROVADO (AUTOMATIZADO) / dimensões e carregamento de texturas, fases e catálogo. Movimento e leitura visual em tela não testados manualmente.
+APROVADO (AUTOMATIZADO) / combo e pulso, esquiva, cinco chefes mais rápidos abaixo de meia vida, restrição durante oração.
+NÃO TESTADO / nova conferência externa de todas as referências bíblicas e consistência narrativa humana; não alteramos os enunciados bíblicos. O histórico docs/CONFERENCIA.md contém referências de revisão anterior.
+NÃO TESTADO / todos os nomes, descrições e funções confrontados manualmente por item; catálogo e carregamento verificados.
+NÃO TESTADO / reprodução com editor 4.3; FPS e renderização física em Windows e Android, toque real e experiência completa sem atalhos.
+REPROVADO (AMBIENTE) / exportação EXE: ausência dos templates Windows.
+REPROVADO (AMBIENTE) / exportação APK: ausência de templates, Java SDK e Android SDK válidos, e keystore configurado.
+
+CONCLUSÃO: PRONTA PARA TESTE INTEGRADO como projeto Godot e PCK; NÃO PRONTA para homologação/publicação final de Windows e Android.
+Limitações de arte: docs/RC_270.md. Nenhuma regressão encontrada nos testes aprovados.
+Não há EXE/APK fictício nesta entrega.
+
+=========== LOG DA SUÍTE ===========
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (2 steps)
+[   0% ] update_scripts_classes | 
+[  33% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+
+[   0% ] _update_scan_actions | Started Scanning actions... (38 steps)
+[   0% ] _update_scan_actions | fx_dissolve.png
+[   2% ] _update_scan_actions | fx_gust.png
+[   5% ] _update_scan_actions | fx_heal.png
+[   7% ] _update_scan_actions | fx_heavy_slash.png
+[  10% ] _update_scan_actions | fx_projectile.png
+[  12% ] _update_scan_actions | fx_ripple.png
+[  15% ] _update_scan_actions | minion_dragon.png
+[  17% ] _update_scan_actions | minion_harpy.png
+[  20% ] _update_scan_actions | minion_polar.png
+[  23% ] _update_scan_actions | minion_sabre.png
+[  25% ] _update_scan_actions | minion_wolf.png
+[  28% ] _update_scan_actions | special_dragon.png
+[  30% ] _update_scan_actions | special_harpy.png
+[  33% ] _update_scan_actions | special_polar.png
+[  35% ] _update_scan_actions | special_sabre.png
+[  38% ] _update_scan_actions | state_bears.png
+[  41% ] _update_scan_actions | state_bears_f.png
+[  43% ] _update_scan_actions | state_bruno.png
+[  46% ] _update_scan_actions | state_eagles.png
+[  48% ] _update_scan_actions | state_eagles_f.png
+[  51% ] _update_scan_actions | state_eli.png
+[  53% ] _update_scan_actions | state_eli_f.png
+[  56% ] _update_scan_actions | state_sheeps_f.png
+[  58% ] _update_scan_actions | state_tigers.png
+[  61% ] _update_scan_actions | state_tigers_f.png
+[  64% ] _update_scan_actions | structure_bridge.png
+[  66% ] _update_scan_actions | structure_cottage.png
+[  69% ] _update_scan_actions | structure_emberrock.png
+[  71% ] _update_scan_actions | structure_icerock.png
+[  74% ] _update_scan_actions | structure_logs.png
+[  76% ] _update_scan_actions | structure_milestone.png
+[  79% ] _update_scan_actions | structure_mossrock.png
+[  82% ] _update_scan_actions | structure_sign.png
+[  84% ] _update_scan_actions | structure_stone_closed.png
+[  87% ] _update_scan_actions | structure_stone_open.png
+[  89% ] _update_scan_actions | structure_wood_closed.png
+[  92% ] _update_scan_actions | structure_wood_open.png
+[  94% ] _update_scan_actions | app_icon.png
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started (Re)Importing Assets (5 steps)
+[   0% ] reimport | Preparing files to reimport...
+[  16% ] reimport | Preparing files to reimport...
+[  33% ] reimport | Preparing files to reimport...
+[  50% ] reimport | Preparing files to reimport...
+[  66% ] reimport | Preparing files to reimport...
+[   0% ] reimport | Executing pre-reimport operations...
+[   0% ] reimport | special_dragon.png
+[  16% ] reimport | special_harpy.png
+[  33% ] reimport | special_polar.png
+[  50% ] reimport | special_sabre.png
+[  66% ] reimport | app_icon.png
+[  83% ] reimport | Finalizing Asset Import...
+[ DONE ] reimport
+
+[   0% ] reimport | Started (Re)Importing Assets (5 steps)
+[   0% ] reimport | Executing post-reimport operations...
+[ DONE ] reimport
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Herói sheeps / true
+Herói bears / true
+Herói eagles / true
+Herói tigers / true
+Herói eli / true
+Herói bruno / true
+Herói sheeps_f / true
+Herói bears_f / true
+Herói eagles_f / true
+Herói tigers_f / true
+Herói eli_f / true
+Golpe bears / true
+Golpe eagles / true
+Golpe tigers / true
+Golpe eli / true
+Golpe bruno / true
+Golpe sheeps_f / true
+Golpe bears_f / true
+Golpe eagles_f / true
+Golpe tigers_f / true
+Golpe eli_f / true
+Chefe polar / true
+Chefe harpy / true
+Chefe sabre / true
+Chefe dragon / true
+Piso camp / true
+Piso forest_general / true
+Piso water_shore / true
+Piso ruins_general / true
+Piso ember_general / true
+Piso garden_general / true
+Decoração tent / true
+Decoração torch / true
+Decoração chest_prop / true
+Decoração logs / true
+Decoração pine_general / true
+Decoração oak_general / true
+Decoração rocks_general / true
+Decoração fern_general / true
+Decoração copper_tree / true
+Decoração pillar / true
+Decoração ruin_arch / true
+Decoração wall / true
+Decoração burnt_tree / true
+Decoração garden_tree / true
+Decoração garden_arch / true
+Decoração flowers / true
+Item lantern / true
+Item bible / true
+Item battery / true
+Item medicine / true
+Item beard / true
+Item bird / true
+Item delight / true
+Item page0 / true
+Item page1 / true
+Item page2 / true
+Item chest_closed / true
+Item chest_open / true
+Item vase_tall / true
+Item vase_short / true
+Item candle_on / true
+Item candle_off / true
+Item book / true
+Item statue / true
+Item note / true
+Item crown / true
+Efeito slash / true
+Efeito impact / true
+Efeito dust / true
+Efeito shockwave / true
+Efeito emerald / true
+Efeito prayer / true
+Ícone book / true
+Ícone map / true
+Ícone backpack / true
+Ícone lantern / true
+Ícone attack / true
+Ícone dash / true
+Ícone interact / true
+Ícone radiance / true
+Ícone health / true
+Ícone compass / true
+Ícone pause / true
+Ícone settings / true
+RC state_bears / true
+RC state_eagles / true
+RC state_tigers / true
+RC state_eli / true
+RC state_bruno / true
+RC state_sheeps_f / true
+RC state_bears_f / true
+RC state_eagles_f / true
+RC state_tigers_f / true
+RC state_eli_f / true
+RC minion_wolf / true
+RC minion_polar / true
+RC minion_harpy / true
+RC minion_sabre / true
+RC minion_dragon / true
+RC special_polar / true
+RC special_harpy / true
+RC special_sabre / true
+RC special_dragon / true
+RC structure_wood_closed / true
+RC structure_wood_open / true
+RC structure_bridge / true
+RC structure_cottage / true
+RC structure_stone_closed / true
+RC structure_stone_open / true
+RC structure_sign / true
+RC structure_milestone / true
+RC structure_logs / true
+RC structure_mossrock / true
+RC structure_icerock / true
+RC structure_emberrock / true
+RC fx_heavy_slash / true
+RC fx_gust / true
+RC fx_projectile / true
+RC fx_heal / true
+RC fx_dissolve / true
+RC fx_ripple / true
+Mapa 0 / true
+Mapa 1 / true
+Mapa 2 / true
+Mapa 3 / true
+Mapa 4 / true
+Mapa 5 / true
+Avatar personalizado preservado / true
+Lotes gerais: 0 falhas.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Combo fase 1 / true
+Primeiro ataque 1 / true
+Portão fechado 1 / true
+Área secreta 1 / true
+Caminhada até o bônus 1 / true
+Inscrição opcional 1 / true
+Erro não recebe bônus 1 / true
+Recompensa única 1 / true
+Bônus sem duplicação 1 / true
+Palavras obrigatórias intactas 1 / true
+Marco descoberto 1 / true
+Mapa acessível no Livro 1 / true
+Retorno a marco 1 / true
+Combo fase 2 / true
+Primeiro ataque 2 / true
+Portão fechado 2 / true
+Área secreta 2 / true
+Caminhada até o bônus 2 / true
+Inscrição opcional 2 / true
+Erro não recebe bônus 2 / true
+Recompensa única 2 / true
+Bônus sem duplicação 2 / true
+Palavras obrigatórias intactas 2 / true
+Marco descoberto 2 / true
+Mapa acessível no Livro 2 / true
+Retorno a marco 2 / true
+Combo fase 3 / true
+Primeiro ataque 3 / true
+Portão fechado 3 / true
+Área secreta 3 / true
+Caminhada até o bônus 3 / true
+Inscrição opcional 3 / true
+Erro não recebe bônus 3 / true
+Recompensa única 3 / true
+Bônus sem duplicação 3 / true
+Palavras obrigatórias intactas 3 / true
+Marco descoberto 3 / true
+Mapa acessível no Livro 3 / true
+Retorno a marco 3 / true
+Combo fase 4 / true
+Primeiro ataque 4 / true
+Portão fechado 4 / true
+Área secreta 4 / true
+Caminhada até o bônus 4 / true
+Inscrição opcional 4 / true
+Erro não recebe bônus 4 / true
+Recompensa única 4 / true
+Bônus sem duplicação 4 / true
+Palavras obrigatórias intactas 4 / true
+Marco descoberto 4 / true
+Mapa acessível no Livro 4 / true
+Retorno a marco 4 / true
+Combo fase 5 / true
+Primeiro ataque 5 / true
+Portão fechado 5 / true
+Área secreta 5 / true
+Caminhada até o bônus 5 / true
+Provisões da fase V / true
+Palavras obrigatórias intactas 5 / true
+Marco descoberto 5 / true
+Mapa acessível no Livro 5 / true
+Retorno a marco 5 / true
+Chefe presente 1 / true
+Chefe acelera abaixo de 50% 1 / true
+Chefe presente 2 / true
+Chefe acelera abaixo de 50% 2 / true
+Chefe presente 3 / true
+Chefe acelera abaixo de 50% 3 / true
+Chefe presente 4 / true
+Chefe acelera abaixo de 50% 4 / true
+Chefe presente 5 / true
+Chefe acelera abaixo de 50% 5 / true
+Oração não permite ataque nem pulso / true
+Retorno preserva enigmas antes do chefe / true
+Repetição não reativa auxílios consumidos / true
+Livro preservado no marco / true
+Atalho de teste para arena / true
+Atalho de teste para cela / true
+Atalhos de teste preservam save / true
+Luzes dinâmicas ativadas / true
+Qualidade baixa desativa luz adicional / true
+Integração: 0 falhas.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Pista com palavras-chave / true
+Controle do pulso / true
+Etapa 1 / true
+Dano do combo 1 / true
+Etapa 2 / true
+Dano do combo 2 / true
+Etapa 3 / true
+Dano do combo 3 / true
+Janela expirada / true
+Entrada armazenada / true
+Golpe encadeado / true
+Esquiva perfeita sem duplicar carga / true
+Pulso de luz / true
+Movimento reduzido / true
+Atlas do herói / true
+Atlas wolf_idle / true
+Atlas wolf_run / true
+Atlas wolf_attack / true
+Atlas wolf_defeat / true
+Textura pine / true
+Textura oak / true
+Textura rock / true
+Textura fern / true
+Textura forest / true
+Lobo fica mais intenso / true
+Combo expandido / carga reiniciada / true
+Mesmo combo na fase II / true
+Piloto: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Sete temas true
+Tema 0 true
+Transição true
+Fim da transição true
+Tema 1 true
+Transição true
+Fim da transição true
+Tema 2 true
+Transição true
+Fim da transição true
+Tema 3 true
+Transição true
+Fim da transição true
+Tema 4 true
+Transição true
+Fim da transição true
+Tema 5 true
+Transição true
+Fim da transição true
+Tema 6 true
+Transição true
+Fim da transição true
+Canais e acessibilidade true
+Preferências true
+Jornada 2 true
+Multitoque sintético true
+Soltar corrida true
+Ícones da mochila true
+Dicas true
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Fase 1
+Fase 2
+Fase 3
+Fase 4
+Fase 5
+Campanha: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Posição incorreta true
+Histórico true
+Histórico salvo true
+Senha e Livro true
+Livro / capa e doze papéis true
+3{ "E05": "CRISTO", "E01": "CAMINHO", "E02": "É", "E08": "O" }[0, 1]1(5087.25, 1051.46)
+Livro true
+Memória true
+Bloco true
+Transição true
+Tutorial true
+Legado true
+Backup true
+Z da Fase IV / nove palavras anteriores true
+Save normal preservado true
+Dragão sem retorno à Fase IV true
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Tutorial smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beta 2.1.3 smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beta 2.1.4 exploration smoke: 0 falhas
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS: validação da frase e inversão de sequências (Godot).
+PASS: oito controles, áreas distintas e dentro da tela, ações compartilhadas, contatos independentes, visibilidade contextual e presets Android e Windows (estático).
+PASS fase 0 : saída, 1 estações, terreno; dimensões [2400, 1400]
+PASS fase 1 : saída, 9 estações, terreno; dimensões [12430, 7680]
+PASS fase 2 : saída, 5 estações, terreno; dimensões [11300, 6400]
+PASS fase 3 : saída, 7 estações, terreno; dimensões [12470, 1920]
+PASS fase 4 : saída, 9 estações, terreno; dimensões [13635, 1920]
+PASS fase 5 : saída, 3 estações, terreno; dimensões [9785, 1300]
+PASS transição 2
+PASS transição 3
+PASS transição 4
+PASS transição 5
+PASS E10/E15/E18: locais, fluxo de ida/volta, alfabeto e imagem Morse, papéis 128x128
+PASS ponte e senha por dedução, E01, espelho novo, E08 e condições do portão (estático).
+PASS: catálogo, frase, palavras distintas, ganchos de progressão e persistência, recursos, PNG 128x128, JSON, presets (estático).
+PASS: 17 sprites RGBA de 128 × 128 px
+PASS: acesso direto, 1 trilha, 9 estações acessíveis, portão bloqueante, saída acessível depois, floresta/pedras fora da trilha, ganchos do tutorial e nenhuma palavra extra (estático).
+PASS region_0 dimensões, transparência periférica e interior contínuo
+PASS region_1 dimensões, transparência periférica e interior contínuo
+PASS region_2 dimensões, transparência periférica e interior contínuo
+PASS region_3 dimensões, transparência periférica e interior contínuo
+PASS region_4 dimensões, transparência periférica e interior contínuo
+PASS region_5 dimensões, transparência periférica e interior contínuo
+PASS transition_2 dimensões, transparência periférica e interior contínuo
+PASS transition_3 dimensões, transparência periférica e interior contínuo
+PASS transition_4 dimensões, transparência periférica e interior contínuo
+PASS transition_5 dimensões, transparência periférica e interior contínuo
+PASS region_4_revealed dimensões, transparência periférica e interior contínuo
+PASS ilha e integração estática da camada visual
+PASS: poça independente e três desenhos exclusivos próximos ao início, atalho e isolamento do save, avisos e regra do Manjar (estático).
+PASS: rescue — posições distintas e caminháveis no jardim
+PASS: prayer — posições distintas e caminháveis no jardim
+PASS: combat — posições distintas e caminháveis no jardim
+PASS: formação 2 por equipe, seis reforços, oração, cutscene e corrida única — inspeção estática.
+
+=========== EXECUÇÃO DO PCK ===========
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+
+=========== EXPORTAÇÃO WINDOWS ===========
+ERROR: Cannot export project with preset "Windows Desktop" due to configuration errors:
+No export template found at the expected path:
+/home/agent/.local/share/godot/export_templates/4.8.stable/windows_debug_x86_64.exe
+No export template found at the expected path:
+/home/agent/.local/share/godot/export_templates/4.8.stable/windows_release_x86_64.exe
+
+   at: _fs_changed (editor/editor_node.cpp:1471)
+ERROR: Project export for preset "Windows Desktop" failed.
+   at: _fs_changed (editor/editor_node.cpp:1487)
+
+=========== EXPORTAÇÃO ANDROID ===========
+ERROR: Cannot export project with preset "Android" due to configuration errors:
+No export template found at the expected path:
+/home/agent/.local/share/godot/export_templates/4.8.stable/android_debug.apk
+No export template found at the expected path:
+/home/agent/.local/share/godot/export_templates/4.8.stable/android_release.apk
+Debug keystore not configured in the Editor Settings nor in the preset.
+Invalid Java SDK setup. 
+Unable to find Android SDK package 'platform-tools'.
+
+   at: _fs_changed (editor/editor_node.cpp:1471)
+ERROR: Project export for preset "Android" failed.
+   at: _fs_changed (editor/editor_node.cpp:1487)

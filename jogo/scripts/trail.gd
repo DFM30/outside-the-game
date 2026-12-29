@@ -1,4 +1,5 @@
 extends RefCounted
+const Catalog=preload("res://scripts/art_catalog.gd")
 const ITEMS={
  "Lanterna":["lantern","Ilumina a trilha. Use F ou LUZ."],
  "Pilhas":["battery","Recuperam até 55% da carga."],
@@ -10,6 +11,8 @@ const ITEMS={
  "Páginas":["page0","Junte três fragmentos e volte ao livro."]
 }
 const CLUES={
+ "A02":["Siga até as ruínas da margem.","Compare a pedra e a imagem abaixo.","Pise onde o reflexo forma um losango inteiro."],
+ "A06":["Teste quatro números diferentes e observe cada posição.","Elimine os ausentes e conserve as posições corretas.","Mova quem está na posição errada. Compare com os palpites anteriores."],
  "I":["Observe os verbos da frase.","Cada imagem representa um nome.","Ative as pedras na ordem de leitura."],
  "F":["A luz precisa mudar de direção duas vezes.","Observe o desenho do feixe.","Gire cada espelho uma vez a partir do início."],
  "E01":["A água reflete o que se aproxima.","Comece onde a frase termina.","Leia normalmente e toque do último símbolo ao primeiro."],
@@ -29,15 +32,15 @@ const CLUES={
 static func active(g)->String:
  if g.stage==0 or g.transition or g.puzzle_round>=3: return ""
  if g.stage==1: return "I" if g.puzzle_round<2 else "F"
- if g.stage==2: return "E01" if g.puzzle_round<2 else ("E08" if g.mirror_done else "E02")
+ if g.stage==2: return ("A02" if g.puzzle_round==0 else "A06") if g.puzzle_round<2 else ("E08" if g.mirror_done else "E02")
  return g.LearningData.PHASES[g.stage][g.puzzle_round]
 static func hint(g,id:String)->String:
  if not CLUES.has(id): return "Siga o objetivo da jornada."
  var n:int=mini(3,g.clue_levels.get(id,0)+1)
  g.clue_levels[id]=n
- return "%d/3 • %s" % [n,CLUES[id][n-1]]
+ return "%d/3 / %s" % [n,CLUES[id][n-1]]
 static func icon(id:String)->Texture2D:
- return load("res://assets/trail/"+id+".png")
+ return Catalog.item(id,"trail")
 static func item(c:Node2D,id:String,p:Vector2,size:float,quiet:=false):
  var t:float=c.game.elapsed
  var lift:=0.0 if quiet or c.game.reduced else sin(t*3)*1.5
@@ -58,7 +61,7 @@ static func bag(g):
  var slots:Array=[]
  for item_name in g.inventory:
   if not slots.has(item_name): slots.append(item_name)
- g.label(g.modal,"MOCHILA   •   %d/5     |     Luz %d%%" % [slots.size(),int(g.battery)],Vector2(108,52),Vector2(710,40),24,Color("ffd572"))
+ g.label(g.modal,"MOCHILA   /   %d/5     |     Luz %d%%" % [slots.size(),int(g.battery)],Vector2(108,52),Vector2(710,40),24,Color("ffd572"))
  if g.stage==3 and g.puzzle_round==1 and not g.field_pages.is_empty(): slots.append("Páginas")
  if g.stage==5 and g.puzzle_round==0 and g.field_remedy: slots.append("Remédio")
  for i in range(slots.size()):
@@ -75,9 +78,9 @@ static func bag(g):
   var name:=key
   if key=="Pilhas": name+=" ×%d" % g.inventory.count(key)
   if key=="Páginas": name+=" %d/3" % g.field_pages.size()
-  if key=="Bíblia" and g.bible_used: name+=" • utilizada"
+  if key=="Bíblia" and g.bible_used: name+=" / utilizada"
   g.label(card,name,Vector2(80,5),Vector2(278,26),18,Color("ffd572"))
   var desc=g.label(card,data[1],Vector2(80,33),Vector2(277,52),16)
   desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  for i in range(4):
-  g.button(g.modal,["Usar pilhas","Diário","Mapa","Fechar"][i],Vector2(106+190*i,424),Vector2(177,46),[g.use_battery,g.open_diary_from_inventory,g.open_map,g.close_inventory][i])
+  g.button(g.modal,["Usar pilhas","Livro","Mapa","Fechar"][i],Vector2(106+190*i,424),Vector2(177,46),[g.use_battery,g.open_diary_from_inventory,g.open_map,g.close_inventory][i])

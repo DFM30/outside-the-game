@@ -35,7 +35,7 @@ print('PASS: 4 transições, itens, inscrições opcionais e saídas alcançáve
 bank=json.loads((root/'dialogues/provocacoes.json').read_text());assert all(len(bank[str(i)])==30 for i in range(1,6))
 for f in (root/'assets/audio').glob('*.wav'):
     with wave.open(str(f)) as a: assert a.getnframes()>0
-assert len(list((root/'assets/audio').glob('music_*.wav')))==6
+assert len(list((root/'assets/audio').glob('score_*.ogg')))==7
 assert 'attack_cd = 0.8' in main and 'attack_pending=0.15' in main
 assert all(name in main for name in ['rafinha','mafe','arthur','tiaguinho','sidney','bruno'])
 assert 'manjar_debt=healed*2' in main and 'MAX_HP-hp' in main and 'maxi(0,hp-1)' in main

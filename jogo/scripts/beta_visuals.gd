@@ -89,7 +89,7 @@ func draw_puzzle() -> void:
 				draw_rect(Rect2(p-Vector2(30,-36),Vector2(60,9)),Color("817b65"))
 				draw_line(p-Vector2(0,35),p+Vector2(0,35),Color("716c60"),3)
 				draw_circle(p,8,Color("f6e3a5") if on else Color("4a4d4b"))
-				draw_string(ThemeDB.fallback_font,p+Vector2(-60,64),str(i+1)+" • "+Teams.DATA[i].name,0,-1,15,Color.WHITE)
+				draw_string(ThemeDB.fallback_font,p+Vector2(-60,64),str(i+1)+" / "+Teams.DATA[i].name,0,-1,15,Color.WHITE)
 func beam(a: Vector2,b: Vector2) -> void:
 	draw_line(a,b,Color(0.95,0.82,0.42,0.20),12)
 	draw_line(a,b,Color("ffe6a5"),3)
