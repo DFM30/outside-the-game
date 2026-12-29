@@ -108,6 +108,22 @@ func actor(c:Node2D,g,p:Vector2,direction:Vector2,identity:String,moving_now:boo
 	c.draw_set_transform(Vector2.ZERO)
 	return true
 
+# Vistas longitudinais do mesmo tipo de criatura. As poses laterais de
+# ataque e queda continuam sendo usadas no eixo horizontal.
+func longitudinal(c:Node2D,g,e:Dictionary,name:String,scale:float,lift:float,tint:Color)->bool:
+	var face:Vector2=e.face
+	if e.hp<=0 or absf(face.x)>absf(face.y): return false
+	var tex:=texture("view_"+name+("_front" if face.y>=0 else "_rear"))
+	if tex==null: return false
+	var ratio:Vector2=tex.get_size()/maxf(tex.get_width(),tex.get_height())
+	var dimensions:=ratio*scale
+	var p:Vector2=e.pos
+	var bob:=0.0 if g.reduced or not e.alert else absf(sin(g.elapsed*9))*2.0
+	var lunge:Vector2=face*(5.0 if e.recover>0.4 else 0.0)
+	c.draw_ellipse_shadow(p+Vector2(0,12),scale*0.32,scale*0.10)
+	c.draw_texture_rect(tex,Rect2(p+lunge+Vector2(-dimensions.x/2,12-dimensions.y-lift-bob),dimensions),false,tint)
+	return true
+
 func beast(c:Node2D,g,e:Dictionary,species:int)->bool:
 	var name:String=["","wolf","polar","harpy","sabre","dragon"][clampi(species,0,5)]
 	if not e.boss:
@@ -120,12 +136,14 @@ func beast(c:Node2D,g,e:Dictionary,species:int)->bool:
 			if e.hp<=0: bob=0.0
 			var tint_minion:=Color(1,0.86,0.77,fade) if e.flash>0 and not g.reduced else Color(1,1,1,fade)
 			var sz:=76.0
+			if longitudinal(c,g,e,name,sz,10.0 if species==3 else 0.0,tint_minion): return true
 			c.draw_ellipse_shadow(pos+Vector2(0,12),23,6)
 			c.draw_set_transform(pos-Vector2(0,bob+(10 if species==3 else 0)),0,Vector2(-1 if e.face.x<0 else 1,1))
 			c.draw_texture_rect_region(minion,Rect2(-sz/2,-sz*0.75,sz,sz),Rect2(frame_id*128,0,128,128),tint_minion)
 			c.draw_set_transform(Vector2.ZERO)
 			return true
 	if name=="wolf":
+		if longitudinal(c,g,e,name,154.0 if e.boss else 81.0,0.0,Color("fff7d5") if e.flash>0 and not g.reduced else Color.WHITE): return true
 		wolf(c,g,e)
 		return true
 	var tex:=texture("boss_"+name)
@@ -170,6 +188,7 @@ func beast(c:Node2D,g,e:Dictionary,species:int)->bool:
 	var tint:=Color(1,1,1,alpha)
 	if e.boss and e.hp<=e.max_hp*0.5 and species!=5: tint=Color(1,0.94,0.80,alpha)
 	if e.flash>0 and not g.reduced: tint=Color(1,1,1,alpha) if species==5 else Color(1,0.88,0.75,alpha)
+	if longitudinal(c,g,e,name,scale,lift,tint): return true
 	var face:Vector2=e.face
 	c.draw_ellipse_shadow(p+Vector2(0,12),scale*0.32,scale*0.1)
 	c.draw_set_transform(p-Vector2(0,lift),0,Vector2(-1 if face.x<0 else 1,1))
