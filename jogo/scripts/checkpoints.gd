@@ -46,11 +46,11 @@ static func commit(c:ConfigFile,path:String) -> int:
 	var err=c.save(tmp)
 	if err!=OK: return err
 	var check=ConfigFile.new()
-	if check.load(tmp)!=OK or not check.has_section("journey"): return ERR_FILE_CORRUPT
+	if check.load(tmp)!=OK or not valid(check): return ERR_FILE_CORRUPT
 	var dir=DirAccess.open(path.get_base_dir())
 	if dir==null: return ERR_CANT_OPEN
 	var old=ConfigFile.new()
-	if FileAccess.file_exists(path) and old.load(path)==OK and old.has_section("journey"):
+	if FileAccess.file_exists(path) and old.load(path)==OK and valid(old):
 		err=dir.copy(path,path+".bak")
 		if err!=OK: return err
 	return dir.rename(tmp,path)
@@ -62,7 +62,7 @@ static func mirror_json(c:ConfigFile,path:String)->int:
 	if f==null: return FileAccess.get_open_error()
 	var appearance:Dictionary={}
 	for key in ["name","team","female","skin","hair_color","hair_style","stage"]:
-		appearance[key]=c.get_value("journey",key,null)
+		appearance[key]=c.get_value("journey",key) if c.has_section_key("journey",key) else null
 	f.store_string(JSON.stringify({"schema":1,"journey":appearance,"config":c.encode_to_text()}))
 	f.flush()
 	var status:=f.get_error()
@@ -74,7 +74,22 @@ static func recover_json(c:ConfigFile,path:String)->bool:
 	if not FileAccess.file_exists(path+".json"): return false
 	var doc=JSON.parse_string(FileAccess.get_file_as_string(path+".json"))
 	if not doc is Dictionary or doc.get("schema")!=1 or not doc.get("config") is String: return false
-	return c.parse(doc.config)==OK and c.has_section_key("journey","stage")
+	return c.parse(doc.config)==OK and valid(c)
+
+# A syntactically valid but incomplete file must not replace a recoverable journey.
+static func valid(c:ConfigFile)->bool:
+	if not c.has_section_key("journey","stage"): return false
+	var stage:Variant=c.get_value("journey","stage")
+	return stage is int and stage>=0 and stage<=5
+
+static func read(source:String)->ConfigFile:
+	var cfg:=ConfigFile.new()
+	if cfg.load(source)==OK and valid(cfg): return cfg
+	cfg=ConfigFile.new()
+	if recover_json(cfg,source): return cfg
+	cfg=ConfigFile.new()
+	if cfg.load(source+".bak")==OK and valid(cfg): return cfg
+	return null
 
 static func write(g)->void:
 	if g.organizer_mode or g.restoring_checkpoint: return

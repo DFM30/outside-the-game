@@ -1802,14 +1802,12 @@ func write_checkpoint() -> void:
 	Checkpoints.write(self)
 
 func load_checkpoint(override_source:String="") -> void:
-	var cfg := ConfigFile.new()
 	var source:=save_path if override_source.is_empty() else override_source
 	if source==SAVE_PATH and not FileAccess.file_exists(source) and not FileAccess.file_exists(source+".bak") and not FileAccess.file_exists(source+".json"): source=LEGACY
-	if cfg.load(source)!=OK or not cfg.has_section("journey"):
-		cfg=ConfigFile.new()
-		if not Checkpoints.recover_json(cfg,source) and (cfg.load(source+".bak")!=OK or not cfg.has_section("journey")):
-			OS.alert("Não foi possível ler o salvamento e a cópia de segurança.","Jornada")
-			return
+	var cfg:=Checkpoints.read(source)
+	if cfg==null:
+		OS.alert("Não foi possível ler o salvamento e a cópia de segurança.","Jornada")
+		return
 	trail_seen.clear()
 	visited_beacons.clear()
 	clue_levels.clear()
@@ -1893,8 +1891,8 @@ func load_checkpoint(override_source:String="") -> void:
 		if stage==5 and (third_solved or boss_announced): restore_book_through(5)
 		if stage==5 and final_mode>=2: play_music(6)
 	restoring_checkpoint=false
+	if not world.region.is_empty() and not completed: party.reset(self)
 	write_checkpoint()
-	party.reset(self)
 	show_notice("Checkpoint restaurado.",4)
 
 # Provocações: sorteio sem reposição, vinculadas à posição do inimigo.
