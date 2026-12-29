@@ -725,8 +725,8 @@ func spawn_enemy(p: Vector2, boss: bool) -> void:
 	var profile_index: int = enemies.size()%4
 	if stage==5 and not boss:
 		# Cycle independently of dead enemies and boss slots; first four cover every previous family.
-		species=1+final_minion_index%5
-		profile_index=floori(float(final_minion_index)/5.0)%4
+		species=1+final_minion_index%4
+		profile_index=floori(float(final_minion_index)/4.0)%4
 		final_minion_index+=1
 	var kind: String = ("dragon" if stage==5 else Predators.KINDS[stage]) if boss else profiles[species][profile_index]
 	var life: int = int(Predators.LIFE[stage]) if boss else int(round(float([0,36,54,32,44,48][stage]+(8 if kind in ["guard","charger"] else 0))*1.5))
