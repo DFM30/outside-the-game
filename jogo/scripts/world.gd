@@ -41,6 +41,8 @@ const LearningData = preload("res://scripts/learning_data.gd")
 const Tutorial = preload("res://scripts/tutorial.gd")
 const FIELD_ART = preload("res://scripts/field_art.gd")
 const GateArt = preload("res://scripts/gate_art.gd")
+const VisualLayout=preload("res://scripts/visual_layout.gd")
+var layout:=VisualLayout.new()
 
 const Teams = preload("res://scripts/teams.gd")
 const Emblems = preload("res://scripts/emblems.gd")
@@ -147,6 +149,7 @@ func configure(is_prologue: bool) -> void:
 	rng.seed=740+int(game.stage)*311
 	for i in range(mini(5500,int(size.x*size.y/1000.0))):
 		flecks.append(Vector2(rng.randf_range(12,size.x-12),rng.randf_range(12,size.y-12)))
+	layout.build(self)
 	refresh_terrain()
 	nav_signature=""
 	nav_cache.clear()
@@ -316,12 +319,11 @@ func _draw() -> void:
 		if visible_area.intersects(r):
 			var key:String="structure_icerock" if stage==2 else ("structure_emberrock" if stage==4 else "structure_mossrock")
 			sprites.append({"kind":"rock","pos":r.get_center(),"tex":art.texture(key)})
-	for item in region.landmarks:
-		var at:=v(item[0])
+	for item in layout.signs:
+		var at:Vector2=item.pos
 		if not visible_area.has_point(at): continue
-		if at.distance_to(gate_position())<145: at=gate_position()+Vector2(-145,-62)
 		sprites.append({"kind":"sign","pos":at})
-		labels.append([at,item[1]])
+		labels.append([at,item.label])
 	if stage==4 and not game.transition:
 		var g:=guardian_position()
 		for x in [g.x-220,g.x-95]:
@@ -334,11 +336,8 @@ func _draw() -> void:
 	if not game.transition:
 		sprites.append_array(GateArt.parts(gate_position(),52.0 if prologue else 65.0,stage<=1,game.gate_open))
 		if stage>0 and game.graphics_quality>0:
-			var marker:Texture2D=art.texture("structure_milestone")
-			if marker!=null:
-				for pt in Exploration.beacons(game):
-					var at:Vector2=pt+Vector2(-32,-19)
-					if visible_area.has_point(at): sprites.append({"kind":"texture","pos":at,"tex":marker,"bounds":Rect2(at-Vector2(25,49),Vector2(50,50))})
+			for marker in layout.markers:
+				if visible_area.intersects(marker.bounds): sprites.append(marker)
 	if game.transition:
 		for item in game.transition_items:
 			if item.taken and item.ref_id in ["battery","battery_extra","bible","beard","bird","inscription"]: continue
