@@ -20,8 +20,14 @@ func update_bruno(delta: float) -> void:
 	if mode=="ending" and game.dialogue_index>=3:
 		bruno_clock=minf(BRUNO_DURATION,bruno_clock+delta)
 
+const CAMP:=Vector2(858,166)
+func approach()->float:
+	var t:=clampf(bruno_clock/BRUNO_DURATION,0.0,1.0)
+	return t*(0.34+0.66*t)
+
 func bruno_position() -> Vector2:
-	return Vector2(870,249).lerp(Vector2(613,307),clampf(bruno_clock/BRUNO_DURATION,0.0,1.0))
+	var t:=approach()
+	return CAMP.lerp(Vector2(613,307),t)+Vector2(-17*sin(PI*t),0)
 
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -112,23 +118,21 @@ func member(i:int,ending:bool)->void:
 	actor(tex,position_at(i,ending),84,dir,t*(97.64 if ending else 126.4),walking,i,speaking)
 
 func camp()->void:
-	for i in range(7):
-		var p:=Vector2(535+i*47,223+12*(i%2))
-		shade(p,22)
-		draw_texture_rect(Catalog.get_texture("v3","prop_tent"),Gate.bounds(Catalog.get_texture("v3","prop_tent"),p,51),false)
+	light(CAMP,37,Color(1,0.72,0.34,0.032))
 	if game.dialogue_index>=2:
-		light(Vector2(744,236),37,Color(1,0.45,0.08,0.06))
+		light(CAMP,37,Color(1,0.45,0.08,0.06))
 		for i in range(12):
 			var age:=fposmod((0.0 if game.reduced else clock)*0.55+i*0.15,1.8)
-			draw_circle(Vector2(744+age*13+sin(age*4+i)*6,234-age*46),4+age*8,Color(0.17,0.15,0.19,0.47*(1-age/1.8)))
+			draw_circle(CAMP+Vector2(age*11+sin(age*4+i)*3,-age*31),2+age*5,Color(0.17,0.15,0.19,0.47*(1-age/1.8)))
 	for i in range(2+game.rescue.size()):
 		member(i,true)
 	if game.dialogue_index>=3:
-		var t:=clampf(bruno_clock/BRUNO_DURATION,0,1)
+		var t:=approach()
 		var p:=bruno_position()
-		actor(Catalog.get_texture("v3","hero_bruno"),p,48+42*t,Vector2.LEFT,t*263.46,not bruno_arrived(),9,bruno_arrived())
-		draw_string_outline(ThemeDB.fallback_font,p-Vector2(22,51+42*t),"BRUNO",HORIZONTAL_ALIGNMENT_LEFT,-1,13,4,Color("291820"))
-		draw_string(ThemeDB.fallback_font,p-Vector2(22,51+42*t),"BRUNO",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("ffe2ac"))
+		actor(Catalog.get_texture("v3","hero_bruno"),p,12+78*t,Vector2.LEFT,280*sqrt(t),not bruno_arrived(),9,bruno_arrived())
+		if t<0.28: return
+		draw_string_outline(ThemeDB.fallback_font,p-Vector2(22,20+75*t),"BRUNO",HORIZONTAL_ALIGNMENT_LEFT,-1,13,4,Color("291820"))
+		draw_string(ThemeDB.fallback_font,p-Vector2(22,20+75*t),"BRUNO",HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("ffe2ac"))
 
 func prologue()->void:
 	# A dupla ainda precisa do tutorial. O mesmo portão do mapa permanece fechado.
